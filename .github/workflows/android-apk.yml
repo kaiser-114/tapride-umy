@@ -1,0 +1,80 @@
+name: Build Android APK (Kotlin + Rust JNI)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'rust/**'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust stable + Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Cache Cargo registry & target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: cargo-android-${{ hashFiles('rust/**/Cargo.toml') }}
+          restore-keys: cargo-android-
+
+      - name: Run Rust core unit tests
+        run: cargo test --manifest-path rust/Cargo.toml
+
+      - name: Install cargo-ndk
+        uses: taiki-e/install-action@cargo-ndk
+
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build Rust JNI libraries (.so)
+        run: |
+          if [ -z "$ANDROID_NDK_HOME" ]; then
+            NDK_DIR=$(ls -d "$ANDROID_HOME/ndk/"* 2>/dev/null | sort -V | tail -n 1 || true)
+            if [ -z "$NDK_DIR" ]; then
+              sdkmanager "ndk;26.3.11579264"
+              NDK_DIR="$ANDROID_HOME/ndk/26.3.11579264"
+            fi
+            export ANDROID_NDK_HOME="$NDK_DIR"
+          fi
+          echo "Using ANDROID_NDK_HOME=$ANDROID_NDK_HOME"
+          cd rust/tapride-jni
+          cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o ../../android/app/src/main/jniLibs build --release
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Run Android unit tests & assemble debug APK
+        run: gradle -p android testDebugUnitTest assembleDebug --no-daemon
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TapRide-UMY-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30

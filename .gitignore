@@ -1,0 +1,15 @@
+# Dependencies & builds
+node_modules/
+dist/
+rust/target/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/jniLibs/
+android/local.properties
+
+# OS / editor / logs
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
