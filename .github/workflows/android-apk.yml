@@ -39,7 +39,9 @@ jobs:
         run: cargo test --manifest-path rust/Cargo.toml
 
       - name: Install cargo-ndk
-        uses: taiki-e/install-action@cargo-ndk
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
 
       - name: Setup Android SDK & NDK
         uses: android-actions/setup-android@v3
