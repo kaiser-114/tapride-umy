@@ -347,7 +347,7 @@ export function UnifiedMobileApp({
           </div>
 
           <p className="login-umy-copyright">
-            Copyright © 2026 Universitas Muhammadiyah Yogyakarta. All rights reserved
+            Copyright © 2026 TapRide. All rights reserved
           </p>
         </div>
       </div>

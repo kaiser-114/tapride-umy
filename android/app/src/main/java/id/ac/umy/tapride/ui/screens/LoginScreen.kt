@@ -273,7 +273,7 @@ fun LoginScreen(
                 )
 
                 Text(
-                    text = "Copyright © 2026 Universitas Muhammadiyah Yogyakarta. All rights reserved",
+                    text = "Copyright © 2026 TapRide. All rights reserved",
                     color = UmyInkMuted,
                     fontSize = 11.sp,
                     lineHeight = 16.sp,
