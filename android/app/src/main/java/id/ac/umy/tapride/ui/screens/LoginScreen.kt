@@ -75,7 +75,6 @@ fun LoginScreen(
     var email by remember { mutableStateOf("") }
     var passwordOrNim by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
-    var name by remember { mutableStateOf("") }
     var isEnglish by remember { mutableStateOf(false) }
     var accountMenuOpen by remember { mutableStateOf(false) }
     var hintMessage by remember { mutableStateOf<String?>(null) }
@@ -90,8 +89,6 @@ fun LoginScreen(
             Triple("Bpk. Budi Hartono", "budi.jaga@umy.ac.id", "Pending"),
         )
     }
-
-    val isStudentDomain = email.trim().lowercase().endsWith("@mail.umy.ac.id")
 
     Box(
         modifier = Modifier
@@ -227,7 +224,6 @@ fun LoginScreen(
                                 onClick = {
                                     email = accEmail
                                     passwordOrNim = "123456"
-                                    name = accName
                                     accountMenuOpen = false
                                 },
                             )
@@ -238,21 +234,12 @@ fun LoginScreen(
                 CapsuleField(
                     value = passwordOrNim,
                     onValueChange = { passwordOrNim = it },
-                    placeholder = if (isEnglish) "Password / Student ID (NIM)" else "Password / NIM",
+                    placeholder = "Password",
                     icon = Icons.Default.Lock,
                     isPassword = true,
                     passwordVisible = showPassword,
                     onTogglePassword = { showPassword = !showPassword },
                 )
-
-                if (isStudentDomain) {
-                    CapsuleField(
-                        value = name,
-                        onValueChange = { name = it },
-                        placeholder = if (isEnglish) "Full Name (new account)" else "Nama Lengkap (akun baru)",
-                        icon = Icons.Default.Person,
-                    )
-                }
 
                 if (hintMessage != null) {
                     Surface(
@@ -272,7 +259,7 @@ fun LoginScreen(
                 }
 
                 Button(
-                    onClick = { onLoginEmail(name, passwordOrNim, email) },
+                    onClick = { onLoginEmail(email.substringBefore("@"), passwordOrNim, email) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp),

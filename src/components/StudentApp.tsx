@@ -550,7 +550,10 @@ export function StudentApp({
                   <span className="stock-station-code">{s.code}</span>
                   <div className="stock-station-name">{s.shortName}</div>
                 </div>
-                <span className="badge badge-accent tabular">{readyCount} siap dipinjam</span>
+                <div className="stock-ready-hero">
+                  <span className="stock-ready-num tabular">{readyCount}</span>
+                  <span className="stock-ready-unit">siap dipinjam</span>
+                </div>
               </div>
               <div className="stock-bar-track">
                 <div className="stock-bar-fill" style={{ width: `${pct}%` }} />

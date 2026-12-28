@@ -110,7 +110,6 @@ class MainActivity : ComponentActivity() {
                                 onBorrowBike = vm::borrowBike,
                                 onSubmitPhotoReturn = vm::submitPhotoReturn,
                                 onReportDamage = vm::reportDamage,
-                                onRequestOfficerAccess = vm::requestOfficerAccess,
                                 onMarkStockChecked = vm::markStockChecked,
                                 onFormatQrInput = vm::formatQrInput,
                                 onLogout = vm::logout,

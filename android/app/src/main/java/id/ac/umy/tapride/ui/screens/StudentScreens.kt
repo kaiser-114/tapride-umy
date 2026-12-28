@@ -45,7 +45,6 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.ReportProblem
 import androidx.compose.material.icons.filled.Sensors
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -118,13 +117,11 @@ fun StudentHomeScreen(
     onBorrowBike: (bikeId: String, safetyChecked: Boolean) -> Unit,
     onSubmitPhotoReturn: (stationId: String, photoDataUrl: String?) -> Unit,
     onReportDamage: (historyId: String, issue: String?) -> Unit,
-    onRequestOfficerAccess: (stationId: String) -> Unit,
     onMarkStockChecked: () -> Unit,
     onFormatQrInput: (String) -> String,
     onLogout: () -> Unit,
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
-    var requestDialogOpen by remember { mutableStateOf(false) }
 
     val activeLoan = state.activeLoans.firstOrNull {
         it.studentId == account.id || it.nim == account.nim
@@ -236,74 +233,6 @@ fun StudentHomeScreen(
                         state = state,
                         onOpenScan = { selectedTab = 1 },
                     )
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.dp, UmyBorder),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Icon(Icons.Default.Shield, contentDescription = null, tint = UmyEmerald)
-                                Text(
-                                    text = "Ajukan Perangkat Ini sebagai Pos Penjaga",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = UmyInkPrimary,
-                                )
-                            }
-                            Text(
-                                text = "Jika Anda petugas jaga pos sepeda, ajukan perangkat HP ini agar Admin Web dapat meng-grant akses QR dinamis pos.",
-                                fontSize = 12.sp,
-                                color = UmyInkMuted,
-                            )
-                            if (requestDialogOpen) {
-                                val pilotStations = state.visibleStations()
-                                var chosenStation by remember {
-                                    mutableStateOf(pilotStations.firstOrNull()?.id ?: "pos-f")
-                                }
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    pilotStations.take(3).forEach { st ->
-                                        Surface(
-                                            shape = RoundedCornerShape(8.dp),
-                                            color = if (chosenStation == st.id) UmyEmerald else UmyMintSoft,
-                                            modifier = Modifier.clickable { chosenStation = st.id },
-                                        ) {
-                                            Text(
-                                                text = st.code,
-                                                color = if (chosenStation == st.id) Color.White else UmyDeepGreen,
-                                                fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                            )
-                                        }
-                                    }
-                                }
-                                Button(
-                                    onClick = {
-                                        onRequestOfficerAccess(chosenStation)
-                                        requestDialogOpen = false
-                                    },
-                                    colors = ButtonDefaults.buttonColors(containerColor = UmyEmerald),
-                                    shape = RoundedCornerShape(10.dp),
-                                ) {
-                                    Text("Kirim Permintaan ke Admin Web")
-                                }
-                            } else {
-                                OutlinedButton(
-                                    onClick = { requestDialogOpen = true },
-                                    shape = RoundedCornerShape(10.dp),
-                                ) {
-                                    Text("Ajukan Jadi Petugas Pos", color = UmyEmerald)
-                                }
-                            }
-                        }
-                    }
                 }
                 1 -> ScanAndBorrowOrReturnSection(
                     state = state,
@@ -419,14 +348,16 @@ private fun StationsStockSection(
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "$readyCount siap",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = UmyPositive,
+                        text = "$readyCount",
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = UmyEmerald,
+                        lineHeight = 32.sp,
                     )
                     Text(
-                        text = "dari ${st.totalFleet} slot",
+                        text = "siap dipinjam (${st.totalFleet} slot)",
                         fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = UmyInkMuted,
                     )
                 }

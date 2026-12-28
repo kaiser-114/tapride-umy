@@ -9,7 +9,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   User,
-  UserCheck,
 } from 'lucide-react';
 import type {
   ActionResult,
@@ -114,7 +113,6 @@ export function UnifiedMobileApp({
   const [nimInput, setNimInput] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loginHint, setLoginHint] = useState('');
-  const [requestOpen, setRequestOpen] = useState(false);
   const [requestStationId, setRequestStationId] = useState('pos-f');
   const [deviceId] = useState<string>(() => getOrCreateDeviceId());
   const [deviceName] = useState<string>(() => {
@@ -174,15 +172,9 @@ export function UnifiedMobileApp({
 
   const handleQuickLogout = () => {
     setSession({ kind: 'none' });
-    setRequestOpen(false);
     setLoginError('');
     onLogout();
   };
-
-  const currentStudent =
-    session.kind === 'student'
-      ? state.students.find((s) => s.id === session.studentId) ?? state.students[0]
-      : state.students[0];
 
   const shellClass = fullScreen ? 'mobile-app-shell fullscreen' : 'mobile-app-shell';
 
@@ -324,7 +316,7 @@ export function UnifiedMobileApp({
                 id="unifiedPassword"
                 className="login-umy-input"
                 type={showPassword ? 'text' : 'password'}
-                placeholder={isEn ? 'Password / Student ID (NIM)' : 'Password / NIM'}
+                placeholder={isEn ? 'Password' : 'Password'}
                 value={passwordInput}
                 onChange={(ev) => {
                   setPasswordInput(ev.target.value);
@@ -348,31 +340,6 @@ export function UnifiedMobileApp({
                 {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
               </button>
             </div>
-
-            {emailInput.toLowerCase().endsWith('@mail.umy.ac.id') ? (
-              <div className="mobile-two-col">
-                <div className="login-umy-pill compact">
-                  <input
-                    id="unifiedName"
-                    className="login-umy-input"
-                    type="text"
-                    placeholder={isEn ? 'Full Name' : 'Nama Lengkap'}
-                    value={nameInput}
-                    onChange={(ev) => setNameInput(ev.target.value)}
-                  />
-                </div>
-                <div className="login-umy-pill compact">
-                  <input
-                    id="unifiedNim"
-                    className="login-umy-input"
-                    type="text"
-                    placeholder={isEn ? 'Student ID (NIM)' : 'NIM Mahasiswa'}
-                    value={nimInput}
-                    onChange={(ev) => setNimInput(ev.target.value)}
-                  />
-                </div>
-              </div>
-            ) : null}
 
             {loginError ? <div className="login-umy-error">{loginError}</div> : null}
             {loginHint ? <div className="login-umy-hint">{loginHint}</div> : null}
@@ -602,96 +569,27 @@ export function UnifiedMobileApp({
     );
   }
 
-  // Student session (with optional request-officer-device drawer below)
+  // Student session (native full-screen mobile app layout)
   return (
-    <div className={shellClass}>
-      <div className="phone-wrap">
-        <StudentApp
-          state={state}
-          activeTab={studentTab}
-          onTabChange={onStudentTabChange}
-          onLoginEmail={onLoginEmail}
-          onLoginPreset={onLoginPreset}
-          onLogout={handleQuickLogout}
-          onSwitchStudent={(sid) => {
-            setSession({ kind: 'student', studentId: sid });
-            onSwitchStudent(sid);
-          }}
-          onScanToken={onScanToken}
-          onCancelScanState={onCancelScanState}
-          onBorrowBike={onBorrowBike}
-          onSubmitPhotoReturn={onSubmitPhotoReturn}
-          onReportDamage={onReportDamage}
-          onNotify={onNotify}
-        />
-      </div>
-
-      <div className="mobile-officer-request-bar">
-        {!requestOpen ? (
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm btn-block"
-            onClick={() => setRequestOpen(true)}
-          >
-            <UserCheck className="icon" aria-hidden="true" />
-            <span>Ajukan Perangkat Ini sebagai Pos Penjaga</span>
-          </button>
-        ) : (
-          <div className="card" style={{ marginBottom: 0, padding: 14 }}>
-            <div className="card-header" style={{ marginBottom: 8 }}>
-              <div>
-                <h3 className="card-title" style={{ fontSize: 13.5 }}>
-                  Pengajuan Perangkat Pos ({deviceId})
-                </h3>
-                <p className="card-desc">
-                  Memerlukan persetujuan Admin melalui Web Control Panel
-                </p>
-              </div>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setRequestOpen(false)}
-              >
-                Tutup
-              </button>
-            </div>
-            <div className="flex-gap">
-              <select
-                className="select select-compact"
-                style={{ flex: 1 }}
-                aria-label="Pilih pos yang diajukan"
-                value={requestStationId}
-                onChange={(ev) => setRequestStationId(ev.target.value)}
-              >
-                {state.stations.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => {
-                  const res = onRequestOfficerAccess({
-                    name: currentStudent.name,
-                    email: currentStudent.email,
-                    stationId: requestStationId,
-                    deviceId,
-                    deviceName,
-                  });
-                  if (res.ok) {
-                    setRequestOpen(false);
-                    setSession({ kind: 'officer', email: currentStudent.email });
-                  }
-                }}
-              >
-                Kirim Pengajuan
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
+    <div className="mobile-native-wrap">
+      <StudentApp
+        state={state}
+        activeTab={studentTab}
+        onTabChange={onStudentTabChange}
+        onLoginEmail={onLoginEmail}
+        onLoginPreset={onLoginPreset}
+        onLogout={handleQuickLogout}
+        onSwitchStudent={(sid) => {
+          setSession({ kind: 'student', studentId: sid });
+          onSwitchStudent(sid);
+        }}
+        onScanToken={onScanToken}
+        onCancelScanState={onCancelScanState}
+        onBorrowBike={onBorrowBike}
+        onSubmitPhotoReturn={onSubmitPhotoReturn}
+        onReportDamage={onReportDamage}
+        onNotify={onNotify}
+      />
     </div>
   );
 }
