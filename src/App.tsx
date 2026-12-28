@@ -52,6 +52,66 @@ function getConfiguredAdminPath(): string | null {
   return normalized.replace(/\/+$/, '').toLowerCase();
 }
 
+const STUDENT_TAB_KEY = 'tapride_student_tab_v1';
+const OFFICER_TAB_KEY = 'tapride_officer_tab_v1';
+const ADMIN_TAB_KEY = 'tapride_admin_tab_v1';
+const ADMIN_SESSION_KEY = 'tapride_admin_session_v1';
+
+const STUDENT_TABS: readonly StudentTab[] = ['borrow', 'stock', 'history'];
+const OFFICER_TABS: readonly OfficerTab[] = ['qr', 'verify', 'active', 'history'];
+const ADMIN_TABS: readonly AdminTab[] = ['overview', 'access', 'logs', 'tickets', 'iot'];
+
+function loadStoredTab<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (raw && (allowed as readonly string[]).includes(raw)) {
+      return raw as T;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return fallback;
+}
+
+function saveStoredValue(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadStoredAdminSession(): { name: string; email: string } | null {
+  try {
+    const raw = window.localStorage.getItem(ADMIN_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { name?: unknown; email?: unknown };
+    if (
+      parsed &&
+      typeof parsed.name === 'string' &&
+      typeof parsed.email === 'string' &&
+      parsed.email.trim().length > 0
+    ) {
+      return { name: parsed.name, email: parsed.email };
+    }
+  } catch {
+    // Ignore malformed storage
+  }
+  return null;
+}
+
+function saveStoredAdminSession(account: { name: string; email: string } | null): void {
+  try {
+    if (account) {
+      window.localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(account));
+    } else {
+      window.localStorage.removeItem(ADMIN_SESSION_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 function readInitialRoute(): {
   isAdminRoute: boolean;
   phase: ImplementationPhase | null;
@@ -83,12 +143,20 @@ export function App() {
     return initialRoute.phase ? setPhase(base, initialRoute.phase) : setPhase(base, 'iot');
   });
   const [view] = useState<AppView>(initialRoute.isAdminRoute ? 'admin' : 'mobile');
-  const [studentTab, setStudentTab] = useState<StudentTab>('borrow');
-  const [officerTab, setOfficerTab] = useState<OfficerTab>('qr');
-  const [adminTab, setAdminTab] = useState<AdminTab>('overview');
+  const [studentTab, setStudentTab] = useState<StudentTab>(() =>
+    loadStoredTab(STUDENT_TAB_KEY, STUDENT_TABS, 'borrow'),
+  );
+  const [officerTab, setOfficerTab] = useState<OfficerTab>(() =>
+    loadStoredTab(OFFICER_TAB_KEY, OFFICER_TABS, 'qr'),
+  );
+  const [adminTab, setAdminTab] = useState<AdminTab>(() =>
+    loadStoredTab(ADMIN_TAB_KEY, ADMIN_TABS, 'overview'),
+  );
   const [syncMode, setSyncMode] = useState<SyncMode>('local');
   const [toast, setToast] = useState<string | null>(null);
-  const [adminAccount, setAdminAccount] = useState<{ name: string; email: string } | null>(null);
+  const [adminAccount, setAdminAccount] = useState<{ name: string; email: string } | null>(() =>
+    loadStoredAdminSession(),
+  );
   const [adminEmailInput, setAdminEmailInput] = useState('');
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
   const [adminShowPassword, setAdminShowPassword] = useState(false);
@@ -137,7 +205,14 @@ export function App() {
   useEffect(() => {
     const bridge = createSyncBridge(
       (remoteState) => {
-        setState((prev) => (remoteState.updatedAt >= prev.updatedAt ? remoteState : prev));
+        setState((prev) =>
+          remoteState.updatedAt >= prev.updatedAt
+            ? {
+                ...remoteState,
+                activeStudentId: prev.activeStudentId,
+              }
+            : prev,
+        );
       },
       (mode) => setSyncMode(mode),
     );
@@ -177,6 +252,18 @@ export function App() {
     }, 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    saveStoredValue(STUDENT_TAB_KEY, studentTab);
+  }, [studentTab]);
+
+  useEffect(() => {
+    saveStoredValue(OFFICER_TAB_KEY, officerTab);
+  }, [officerTab]);
+
+  useEffect(() => {
+    saveStoredValue(ADMIN_TAB_KEY, adminTab);
+  }, [adminTab]);
 
   const commitState = useCallback((next: TapRideState, options?: { force?: boolean }) => {
     setState(next);
@@ -348,6 +435,7 @@ export function App() {
         return;
       }
       setAdminAccount(data.admin);
+      saveStoredAdminSession(data.admin);
       setAdminPasswordInput('');
       showToast(`Masuk ke Panel Admin sebagai ${data.admin.name}`);
     } catch {
@@ -413,6 +501,7 @@ export function App() {
                 onClick={() => {
                   setAdminLogoutConfirmOpen(false);
                   setAdminAccount(null);
+                  saveStoredAdminSession(null);
                   showToast('Keluar dari akun Admin Web');
                 }}
               >

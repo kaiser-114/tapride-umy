@@ -62,6 +62,45 @@ interface UnifiedMobileAppProps {
 }
 
 const DEVICE_KEY = 'tapride_umy_device_id_v1';
+const SESSION_KEY = 'tapride_mobile_session_v1';
+const LANG_KEY = 'tapride_mobile_lang_v1';
+
+function loadStoredSession(): MobileSession {
+  try {
+    const raw = window.localStorage.getItem(SESSION_KEY);
+    if (!raw) return { kind: 'none' };
+    const parsed = JSON.parse(raw) as Partial<MobileSession>;
+    if (parsed.kind === 'student' && typeof parsed.studentId === 'string' && parsed.studentId) {
+      return { kind: 'student', studentId: parsed.studentId };
+    }
+    if (parsed.kind === 'officer' && typeof parsed.email === 'string' && parsed.email) {
+      return { kind: 'officer', email: parsed.email };
+    }
+  } catch {
+    // Ignore malformed session storage
+  }
+  return { kind: 'none' };
+}
+
+function saveStoredSession(session: MobileSession): void {
+  try {
+    if (session.kind === 'none') {
+      window.localStorage.removeItem(SESSION_KEY);
+    } else {
+      window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadStoredLang(): 'id' | 'en' {
+  try {
+    return window.localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'id';
+  } catch {
+    return 'id';
+  }
+}
 
 function getOrCreateDeviceId(): string {
   try {
@@ -103,8 +142,8 @@ export function UnifiedMobileApp({
   onNotify,
   fullScreen = false,
 }: UnifiedMobileAppProps) {
-  const [session, setSession] = useState<MobileSession>({ kind: 'none' });
-  const [lang, setLang] = useState<'id' | 'en'>('id');
+  const [session, setSession] = useState<MobileSession>(() => loadStoredSession());
+  const [lang, setLang] = useState<'id' | 'en'>(() => loadStoredLang());
   const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
@@ -125,6 +164,31 @@ export function UnifiedMobileApp({
 
   const activeOfficerEntry: OfficerAccessEntry | undefined =
     session.kind === 'officer' ? findOfficerAccessByEmail(state, session.email) : undefined;
+
+  useEffect(() => {
+    saveStoredSession(session);
+  }, [session]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LANG_KEY, lang);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [lang]);
+
+  // Keep local student session aligned with state.activeStudentId across refreshes & remote sync
+  useEffect(() => {
+    if (session.kind !== 'student') return;
+    const exists = state.students.some((s) => s.id === session.studentId);
+    if (!exists) {
+      setSession({ kind: 'none' });
+      return;
+    }
+    if (state.activeStudentId !== session.studentId) {
+      onSwitchStudent(session.studentId);
+    }
+  }, [session, state.students, state.activeStudentId, onSwitchStudent]);
 
   // Keep selected officer station aligned with granted station
   useEffect(() => {
@@ -172,7 +236,9 @@ export function UnifiedMobileApp({
   };
 
   const handleQuickLogout = () => {
-    setSession({ kind: 'none' });
+    const next: MobileSession = { kind: 'none' };
+    setSession(next);
+    saveStoredSession(next);
     setLoginError('');
     onLogout();
   };
