@@ -45,26 +45,21 @@ import {
 import { AdminDashboard } from './components/AdminDashboard';
 import { UnifiedMobileApp } from './components/UnifiedMobileApp';
 
-function readInitialQueryParams(): {
-  view: AppView;
-  explicitView: boolean;
+function readInitialRoute(): {
+  isAdminRoute: boolean;
   phase: ImplementationPhase | null;
 } {
   const sp = new URLSearchParams(window.location.search);
   const v = sp.get('view');
   const p = sp.get('phase');
-
-  if (v === 'mobile' || v === 'admin') {
-    const phase: ImplementationPhase | null = p === 'pilot' || p === 'iot' ? p : null;
-    return { view: v, explicitView: true, phase };
-  }
-
+  const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const isAdminRoute = path === '/portal-admin' || v === 'admin';
   const phase: ImplementationPhase | null = p === 'pilot' || p === 'iot' ? p : null;
-  return { view: 'mobile', explicitView: false, phase };
+  return { isAdminRoute, phase };
 }
 
 export function App() {
-  const initialQuery = readInitialQueryParams();
+  const initialRoute = readInitialRoute();
 
   const [state, setState] = useState<TapRideState>(() => {
     const seed = createInitialState();
@@ -78,9 +73,9 @@ export function App() {
               : seed.officerAccess,
         }
       : seed;
-    return initialQuery.phase ? setPhase(base, initialQuery.phase) : base;
+    return initialRoute.phase ? setPhase(base, initialRoute.phase) : setPhase(base, 'iot');
   });
-  const [view, setView] = useState<AppView>(initialQuery.view);
+  const [view] = useState<AppView>(initialRoute.isAdminRoute ? 'admin' : 'mobile');
   const [studentTab, setStudentTab] = useState<StudentTab>('borrow');
   const [officerTab, setOfficerTab] = useState<OfficerTab>('qr');
   const [adminTab, setAdminTab] = useState<AdminTab>('overview');
@@ -90,10 +85,7 @@ export function App() {
   const [adminEmailInput, setAdminEmailInput] = useState('');
   const [adminLoginError, setAdminLoginError] = useState('');
 
-  const isStandaloneMobile =
-    view === 'mobile' &&
-    !initialQuery.explicitView &&
-    window.innerWidth < 768;
+  const isStandaloneMobile = view !== 'admin';
 
   const syncRef = useRef<SyncBridge | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -272,23 +264,6 @@ export function App() {
     [handleAction, state],
   );
 
-  const handlePhaseChange = useCallback(
-    (nextPhase: ImplementationPhase) => {
-      commitState(setPhase(state, nextPhase));
-      showToast(
-        nextPhase === 'iot'
-          ? 'Beralih ke Tahap 2 · Smart-Lock IoT + QR'
-          : 'Beralih ke Tahap 1 · Uji Coba 2 Pos (Software)',
-      );
-    },
-    [commitState, showToast, state],
-  );
-
-  const handleOpenWebAdmin = useCallback(() => {
-    setView('admin');
-    setAdminTab('access');
-  }, []);
-
   const syncBadgeLabel =
     syncMode === 'cloud'
       ? 'Sinkron Cloud Live'
@@ -417,9 +392,9 @@ export function App() {
       onVerifyReturn={handleVerifyReturn}
       onRotateQrManual={handleRotateQrManual}
       onRequestOfficerAccess={handleRequestOfficerAccess}
-      onOpenWebAdmin={handleOpenWebAdmin}
+      onOpenWebAdmin={() => showToast('Akses Admin hanya melalui portal Admin khusus.')}
       onNotify={showToast}
-      fullScreen={isStandaloneMobile}
+      fullScreen={true}
     />
   );
 
@@ -443,67 +418,12 @@ export function App() {
           <div className="brand">
             <img src="./assets/icon.svg" alt="Logo TapRide UMY" className="brand-logo" />
             <div>
-              <h1 className="brand-title">TapRide UMY</h1>
-              <p className="brand-sub">Peminjaman Sepeda Kampus</p>
+              <h1 className="brand-title">TapRide UMY · Portal Admin</h1>
+              <p className="brand-sub">Kontrol Akses Pos, Armada &amp; Pemeliharaan</p>
             </div>
           </div>
 
-          <nav className="nav-tabs" aria-label="Navigasi aplikasi">
-            {(
-              [
-                ['mobile', 'Aplikasi TapRide'],
-                ['admin', 'Panel Admin'],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                className={`nav-tab ${view === id ? 'active' : ''}`}
-                onClick={() => setView(id)}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
-
           <div className="topbar-actions">
-            <select
-              id="phaseSelect"
-              className="phase-select"
-              aria-label="Pilih tahap implementasi"
-              value={state.phase}
-              onChange={(e) => handlePhaseChange(e.target.value as ImplementationPhase)}
-            >
-              <option value="pilot">Tahap 1 · Uji Coba 2 Pos (Software)</option>
-              <option value="iot">Tahap 2 · Smart-Lock IoT + QR</option>
-            </select>
-          </div>
-        </div>
-      </header>
-
-      <main className="workspace">
-        <section className="context-strip">
-          <div className="context-text">
-            <span
-              className={`status-dot ${syncMode !== 'local' ? 'sync-lan' : ''}`}
-              aria-hidden="true"
-            />
-            <span>
-              {state.phase === 'pilot' ? (
-                <>
-                  <strong>Tahap 1:</strong> Uji coba software di 2 pos (Gedung F &amp;
-                  Perpustakaan). Ekspansi seluruh pos dibahas setelah evaluasi KPI.
-                </>
-              ) : (
-                <>
-                  <strong>Tahap 2:</strong> Smart-Lock KTM (RFID &amp; solenoid 12V) aktif bersama
-                  Scan QR Code di seluruh 9 pos kampus.
-                </>
-              )}
-            </span>
-          </div>
-
-          <div className="flex-gap">
             <span
               className={`badge ${syncMode !== 'local' ? 'badge-positive' : 'badge-neutral'}`}
             >
@@ -511,13 +431,11 @@ export function App() {
               {syncBadgeLabel}
             </span>
           </div>
-        </section>
+        </div>
+      </header>
 
-        {view === 'admin' ? (
-          <section>{adminNode}</section>
-        ) : (
-          <section className="mobile-view-wrap">{unifiedMobileNode}</section>
-        )}
+      <main className="workspace">
+        <section>{adminNode}</section>
       </main>
 
       {toast && (

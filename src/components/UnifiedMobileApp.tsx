@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import {
-  ExternalLink,
+  Eye,
+  EyeOff,
+  Globe,
+  Lock,
   LogOut,
   ShieldAlert,
   ShieldCheck,
-  Smartphone,
+  User,
   UserCheck,
 } from 'lucide-react';
 import type {
@@ -96,15 +99,18 @@ export function UnifiedMobileApp({
   onVerifyReturn,
   onRotateQrManual,
   onRequestOfficerAccess,
-  onOpenWebAdmin,
+  onOpenWebAdmin: _onOpenWebAdmin,
   onNotify,
   fullScreen = false,
 }: UnifiedMobileAppProps) {
   const [session, setSession] = useState<MobileSession>({ kind: 'none' });
   const [emailInput, setEmailInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [nameInput, setNameInput] = useState('');
   const [nimInput, setNimInput] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [loginHint, setLoginHint] = useState('');
   const [requestOpen, setRequestOpen] = useState(false);
   const [requestStationId, setRequestStationId] = useState('pos-f');
   const [deviceId] = useState<string>(() => getOrCreateDeviceId());
@@ -139,9 +145,7 @@ export function UnifiedMobileApp({
     }
 
     if (email === ADMIN_EMAIL) {
-      setLoginError('');
-      setSession({ kind: 'admin', email, name: 'Admin Sarpras UMY' });
-      onNotify('Akun Admin dikenali. Kontrol penuh tersedia di Web Admin.');
+      setLoginError('Akun Admin hanya dapat masuk melalui portal khusus Admin.');
       return;
     }
 
@@ -186,63 +190,88 @@ export function UnifiedMobileApp({
 
   if (session.kind === 'none') {
     return (
-      <div className={shellClass}>
-        <div className="mobile-app-card">
-          <div className="mobile-login-hero">
-            <img src="./assets/icon.svg" alt="Logo TapRide UMY" className="mobile-logo-img" />
-            <div>
-              <h2 className="brand-title" style={{ fontSize: 19 }}>
-                TapRide UMY
-              </h2>
-              <p className="brand-sub" style={{ fontSize: 12.5 }}>
-                Satu aplikasi untuk Mahasiswa &amp; Perangkat Pos Penjaga
-              </p>
+      <div className="login-umy-stage">
+        <div className="login-umy-arch-bg" aria-hidden="true" />
+        <div className="login-umy-card">
+          <div className="login-umy-top">
+            <div className="login-umy-brand">
+              <img src="./assets/icon.svg" alt="Logo TapRide UMY" className="login-umy-logo" />
+              <div>
+                <div className="login-umy-title">TapRide UMY</div>
+                <div className="login-umy-subtitle">Sistem Sepeda Kampus</div>
+              </div>
             </div>
-            <span className="badge badge-neutral mono" style={{ marginTop: 4 }}>
-              <Smartphone size={12} aria-hidden="true" />
-              {deviceId}
+            <span className="login-umy-lang">
+              <Globe size={14} aria-hidden="true" />
+              <span>ID</span>
             </span>
           </div>
 
-          <form onSubmit={handleUnifiedLogin} noValidate className="mobile-login-form">
-            <div className="field-group">
-              <label className="field-label" htmlFor="unifiedEmail">
-                Email Kampus UMY
-              </label>
+          <p className="login-umy-lead">
+            *Gunakan akun kampus UMY (<code>@mail.umy.ac.id</code> untuk mahasiswa atau{' '}
+            <code>@umy.ac.id</code> untuk petugas pos)
+          </p>
+
+          <form onSubmit={handleUnifiedLogin} noValidate className="login-umy-form">
+            <div className="login-umy-pill">
+              <span className="login-umy-pill-icon">
+                <User size={18} aria-hidden="true" />
+              </span>
+              <span className="login-umy-pill-divider" aria-hidden="true" />
               <input
                 id="unifiedEmail"
-                className="input mono"
+                className="login-umy-input"
                 type="email"
-                placeholder="nama@mail.umy.ac.id / petugas@umy.ac.id"
+                placeholder="Email Kampus UMY"
                 value={emailInput}
                 onChange={(ev) => setEmailInput(ev.target.value)}
               />
             </div>
 
+            <div className="login-umy-pill">
+              <span className="login-umy-pill-icon">
+                <Lock size={18} aria-hidden="true" />
+              </span>
+              <span className="login-umy-pill-divider" aria-hidden="true" />
+              <input
+                id="unifiedPassword"
+                className="login-umy-input"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Password / NIM"
+                value={passwordInput}
+                onChange={(ev) => {
+                  setPasswordInput(ev.target.value);
+                  if (!nimInput) setNimInput(ev.target.value);
+                }}
+              />
+              <button
+                type="button"
+                className="login-umy-eye"
+                aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                onClick={() => setShowPassword((prev) => !prev)}
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
+
             {emailInput.toLowerCase().endsWith('@mail.umy.ac.id') ? (
               <div className="mobile-two-col">
-                <div className="field-group">
-                  <label className="field-label" htmlFor="unifiedName">
-                    Nama
-                  </label>
+                <div className="login-umy-pill compact">
                   <input
                     id="unifiedName"
-                    className="input"
+                    className="login-umy-input"
                     type="text"
-                    placeholder="Nama lengkap"
+                    placeholder="Nama Lengkap"
                     value={nameInput}
                     onChange={(ev) => setNameInput(ev.target.value)}
                   />
                 </div>
-                <div className="field-group">
-                  <label className="field-label" htmlFor="unifiedNim">
-                    NIM
-                  </label>
+                <div className="login-umy-pill compact">
                   <input
                     id="unifiedNim"
-                    className="input mono"
+                    className="login-umy-input"
                     type="text"
-                    placeholder="2025014..."
+                    placeholder="NIM Mahasiswa"
                     value={nimInput}
                     onChange={(ev) => setNimInput(ev.target.value)}
                   />
@@ -250,16 +279,40 @@ export function UnifiedMobileApp({
               </div>
             ) : null}
 
-            {loginError ? (
-              <div className="alert-banner alert-negative" style={{ marginBottom: 10 }}>
-                {loginError}
-              </div>
-            ) : null}
+            {loginError ? <div className="login-umy-error">{loginError}</div> : null}
+            {loginHint ? <div className="login-umy-hint">{loginHint}</div> : null}
 
-            <button type="submit" className="btn btn-primary btn-block">
-              Masuk Aplikasi TapRide
+            <button type="submit" className="login-umy-submit">
+              Login
             </button>
           </form>
+
+          <div className="login-umy-links">
+            <button
+              type="button"
+              className="login-umy-link"
+              onClick={() =>
+                setLoginHint('Reset password akun UMY melalui layanan SSO MyUMY / BTI UMY.')
+              }
+            >
+              Lupa Password
+            </button>
+            <button
+              type="button"
+              className="login-umy-link"
+              onClick={() =>
+                setLoginHint(
+                  'Petugas pos baru dapat login memakai @umy.ac.id lalu diaktifkan oleh Admin.',
+                )
+              }
+            >
+              Info akses petugas pos
+            </button>
+          </div>
+
+          <p className="login-umy-copyright">
+            Copyright © 2026 Universitas Muhammadiyah Yogyakarta. All rights reserved
+          </p>
         </div>
       </div>
     );
@@ -272,23 +325,15 @@ export function UnifiedMobileApp({
           <div className="mobile-login-hero">
             <img src="./assets/icon.svg" alt="Logo TapRide UMY" className="mobile-logo-img" />
             <h2 className="brand-title" style={{ fontSize: 18 }}>
-              Akses Admin Web
+              Akses Admin Terbatas
             </h2>
             <p className="muted" style={{ textAlign: 'center', margin: 0 }}>
-              Pemberian izin perangkat pos penjaga (<strong>Grant / Cabut Akses</strong>), analitik,
-              dan tiket mekanik dikelola melalui panel <strong>Web Admin Vercel</strong>.
+              Silakan buka portal khusus Admin untuk mengelola perangkat petugas pos.
             </p>
           </div>
-
-          <button type="button" className="btn btn-primary btn-block" onClick={onOpenWebAdmin}>
-            <ExternalLink className="icon" aria-hidden="true" />
-            <span>Buka Panel Kontrol Admin Web</span>
-          </button>
-
           <button
             type="button"
             className="btn btn-secondary btn-block"
-            style={{ marginTop: 10 }}
             onClick={handleQuickLogout}
           >
             <LogOut className="icon" aria-hidden="true" />

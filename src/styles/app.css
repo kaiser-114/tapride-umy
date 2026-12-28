@@ -1598,3 +1598,229 @@ tbody tr:last-child td {
     height: 620px;
   }
 }
+
+/* Reference-inspired UMY Login Stage (UMY Green & Gold Palette) */
+.login-umy-stage {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  overflow: hidden;
+  background: linear-gradient(165deg, #073925 0%, #0f5c3a 48%, #1d734b 100%);
+}
+
+.login-umy-arch-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 50% 18%, rgba(247, 184, 0, 0.22) 0%, transparent 45%),
+    linear-gradient(180deg, rgba(1, 35, 22, 0.15) 0%, rgba(1, 35, 22, 0.65) 100%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 2px,
+      transparent 2px,
+      transparent 64px
+    );
+}
+
+.login-umy-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 400px;
+  background: rgba(8, 34, 24, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(247, 184, 0, 0.28);
+  border-radius: 26px;
+  padding: 22px 22px 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+  color: #f4f6f5;
+}
+
+.login-umy-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.login-umy-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.login-umy-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.login-umy-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.login-umy-subtitle {
+  font-size: 11.5px;
+  color: rgba(230, 242, 236, 0.78);
+}
+
+.login-umy-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.25px solid rgba(247, 184, 0, 0.65);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.login-umy-lead {
+  margin: 0 0 18px;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(244, 246, 245, 0.92);
+}
+
+.login-umy-lead code {
+  color: #f7b800;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.login-umy-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.login-umy-pill {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid #f7b800;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.login-umy-pill.compact {
+  height: 44px;
+  padding: 0 12px;
+}
+
+.login-umy-pill-icon {
+  color: #f7b800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.login-umy-pill-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.28);
+  margin: 0 12px;
+  flex-shrink: 0;
+}
+
+.login-umy-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 13.5px;
+}
+
+.login-umy-input::placeholder {
+  color: rgba(230, 242, 236, 0.58);
+}
+
+.login-umy-eye {
+  border: none;
+  background: transparent;
+  color: #f7b800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+}
+
+.login-umy-submit {
+  width: 100%;
+  height: 48px;
+  margin-top: 4px;
+  border: none;
+  border-radius: 999px;
+  background: #f7b800;
+  color: #014028;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 120ms ease, filter 120ms ease;
+}
+
+.login-umy-submit:hover {
+  filter: brightness(1.05);
+}
+
+.login-umy-submit:active {
+  transform: scale(0.99);
+}
+
+.login-umy-error {
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 12px;
+  background: rgba(220, 38, 38, 0.2);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+}
+
+.login-umy-hint {
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 12px;
+  background: rgba(247, 184, 0, 0.14);
+  border: 1px solid rgba(247, 184, 0, 0.35);
+  color: #fef6dc;
+}
+
+.login-umy-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 18px;
+}
+
+.login-umy-link {
+  border: none;
+  background: transparent;
+  color: #f7b800;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-umy-copyright {
+  margin: 0;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(230, 242, 236, 0.8);
+}
