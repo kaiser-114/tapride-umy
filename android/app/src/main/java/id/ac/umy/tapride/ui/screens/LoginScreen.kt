@@ -73,6 +73,7 @@ fun LoginScreen(
     var passwordOrNim by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
+    var isEnglish by remember { mutableStateOf(false) }
     var hintMessage by remember { mutableStateOf<String?>(null) }
 
     val isStudentDomain = email.trim().lowercase().endsWith("@mail.umy.ac.id")
@@ -123,7 +124,12 @@ fun LoginScreen(
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = if (syncConnected) "Terhubung Server Kampus" else "Mode Lokal",
+                                text = when {
+                                    isEnglish && syncConnected -> "Connected to Campus Server"
+                                    isEnglish -> "Local Mode"
+                                    syncConnected -> "Terhubung Server Kampus"
+                                    else -> "Mode Lokal"
+                                },
                                 color = UmyInkMuted,
                                 fontSize = 11.sp,
                             )
@@ -134,6 +140,10 @@ fun LoginScreen(
                         shape = RoundedCornerShape(999.dp),
                         color = UmyMintSoft,
                         border = BorderStroke(1.2.dp, UmyEmerald),
+                        modifier = Modifier.clickable {
+                            isEnglish = !isEnglish
+                            hintMessage = null
+                        },
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -147,7 +157,7 @@ fun LoginScreen(
                                 modifier = Modifier.size(14.dp),
                             )
                             Text(
-                                text = "ID",
+                                text = if (isEnglish) "EN" else "ID",
                                 color = UmyDeepGreen,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
@@ -157,7 +167,11 @@ fun LoginScreen(
                 }
 
                 Text(
-                    text = "*Gunakan akun kampus UMY (@mail.umy.ac.id untuk mahasiswa atau @umy.ac.id untuk petugas pos)",
+                    text = if (isEnglish) {
+                        "*Use your UMY campus account (@mail.umy.ac.id for students or @umy.ac.id for station officers)"
+                    } else {
+                        "*Gunakan akun kampus UMY (@mail.umy.ac.id untuk mahasiswa atau @umy.ac.id untuk petugas pos)"
+                    },
                     color = UmyInkSecondary,
                     fontSize = 12.5.sp,
                     lineHeight = 18.sp,
@@ -167,14 +181,14 @@ fun LoginScreen(
                 CapsuleField(
                     value = email,
                     onValueChange = { email = it },
-                    placeholder = "Email Kampus UMY",
+                    placeholder = if (isEnglish) "UMY Campus Email" else "Email Kampus UMY",
                     icon = Icons.Default.Person,
                 )
 
                 CapsuleField(
                     value = passwordOrNim,
                     onValueChange = { passwordOrNim = it },
-                    placeholder = "Password / NIM",
+                    placeholder = if (isEnglish) "Password / Student ID (NIM)" else "Password / NIM",
                     icon = Icons.Default.Lock,
                     isPassword = true,
                     passwordVisible = showPassword,
@@ -185,7 +199,7 @@ fun LoginScreen(
                     CapsuleField(
                         value = name,
                         onValueChange = { name = it },
-                        placeholder = "Nama Lengkap (akun baru)",
+                        placeholder = if (isEnglish) "Full Name (new account)" else "Nama Lengkap (akun baru)",
                         icon = Icons.Default.Person,
                     )
                 }
@@ -226,23 +240,35 @@ fun LoginScreen(
                 }
 
                 Text(
-                    text = "Lupa Password",
+                    text = if (isEnglish) "Forgot Password" else "Lupa Password",
                     color = UmyEmerald,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clickable {
-                        hintMessage = "Reset password akun UMY melalui layanan SSO MyUMY / BTI UMY."
+                        hintMessage = if (isEnglish) {
+                            "Reset your UMY account password via the MyUMY SSO / BTI UMY service."
+                        } else {
+                            "Reset password akun UMY melalui layanan SSO MyUMY / BTI UMY."
+                        }
                     },
                 )
 
                 Text(
-                    text = "Info akses petugas pos ($deviceId · $deviceName)",
+                    text = if (isEnglish) {
+                        "Station officer access info ($deviceId · $deviceName)"
+                    } else {
+                        "Info akses petugas pos ($deviceId · $deviceName)"
+                    },
                     color = UmyEmerald,
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.clickable {
-                        hintMessage = "Petugas pos baru dapat login dengan @umy.ac.id lalu diaktifkan Admin."
+                        hintMessage = if (isEnglish) {
+                            "New station officers can log in with @umy.ac.id and be activated by Admin."
+                        } else {
+                            "Petugas pos baru dapat login dengan @umy.ac.id lalu diaktifkan Admin."
+                        }
                     },
                 )
 

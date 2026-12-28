@@ -104,6 +104,7 @@ export function UnifiedMobileApp({
   fullScreen = false,
 }: UnifiedMobileAppProps) {
   const [session, setSession] = useState<MobileSession>({ kind: 'none' });
+  const [lang, setLang] = useState<'id' | 'en'>('id');
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -189,6 +190,7 @@ export function UnifiedMobileApp({
   const shellClass = fullScreen ? 'mobile-app-shell fullscreen' : 'mobile-app-shell';
 
   if (session.kind === 'none') {
+    const isEn = lang === 'en';
     return (
       <div className="login-umy-stage">
         <div className="login-umy-arch-bg" aria-hidden="true" />
@@ -198,18 +200,38 @@ export function UnifiedMobileApp({
               <img src="./assets/icon.svg" alt="Logo TapRide UMY" className="login-umy-logo" />
               <div>
                 <div className="login-umy-title">TapRide UMY</div>
-                <div className="login-umy-subtitle">Sistem Sepeda Kampus</div>
+                <div className="login-umy-subtitle">
+                  {isEn ? 'Campus Bike Sharing System' : 'Sistem Sepeda Kampus'}
+                </div>
               </div>
             </div>
-            <span className="login-umy-lang">
+            <button
+              type="button"
+              className="login-umy-lang"
+              style={{ cursor: 'pointer' }}
+              aria-label={isEn ? 'Switch language to Indonesian' : 'Ganti bahasa ke Inggris'}
+              onClick={() => {
+                setLang((prev) => (prev === 'id' ? 'en' : 'id'));
+                setLoginHint('');
+              }}
+            >
               <Globe size={14} aria-hidden="true" />
-              <span>ID</span>
-            </span>
+              <span>{isEn ? 'EN' : 'ID'}</span>
+            </button>
           </div>
 
           <p className="login-umy-lead">
-            *Gunakan akun kampus UMY (<code>@mail.umy.ac.id</code> untuk mahasiswa atau{' '}
-            <code>@umy.ac.id</code> untuk petugas pos)
+            {isEn ? (
+              <>
+                *Use your UMY campus account (<code>@mail.umy.ac.id</code> for students or{' '}
+                <code>@umy.ac.id</code> for station officers)
+              </>
+            ) : (
+              <>
+                *Gunakan akun kampus UMY (<code>@mail.umy.ac.id</code> untuk mahasiswa atau{' '}
+                <code>@umy.ac.id</code> untuk petugas pos)
+              </>
+            )}
           </p>
 
           <form onSubmit={handleUnifiedLogin} noValidate className="login-umy-form">
@@ -222,7 +244,7 @@ export function UnifiedMobileApp({
                 id="unifiedEmail"
                 className="login-umy-input"
                 type="email"
-                placeholder="Email Kampus UMY"
+                placeholder={isEn ? 'UMY Campus Email' : 'Email Kampus UMY'}
                 value={emailInput}
                 onChange={(ev) => setEmailInput(ev.target.value)}
               />
@@ -237,7 +259,7 @@ export function UnifiedMobileApp({
                 id="unifiedPassword"
                 className="login-umy-input"
                 type={showPassword ? 'text' : 'password'}
-                placeholder="Password / NIM"
+                placeholder={isEn ? 'Password / Student ID (NIM)' : 'Password / NIM'}
                 value={passwordInput}
                 onChange={(ev) => {
                   setPasswordInput(ev.target.value);
@@ -247,7 +269,15 @@ export function UnifiedMobileApp({
               <button
                 type="button"
                 className="login-umy-eye"
-                aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                aria-label={
+                  showPassword
+                    ? isEn
+                      ? 'Hide password'
+                      : 'Sembunyikan password'
+                    : isEn
+                      ? 'Show password'
+                      : 'Tampilkan password'
+                }
                 onClick={() => setShowPassword((prev) => !prev)}
               >
                 {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -261,7 +291,7 @@ export function UnifiedMobileApp({
                     id="unifiedName"
                     className="login-umy-input"
                     type="text"
-                    placeholder="Nama Lengkap"
+                    placeholder={isEn ? 'Full Name' : 'Nama Lengkap'}
                     value={nameInput}
                     onChange={(ev) => setNameInput(ev.target.value)}
                   />
@@ -271,7 +301,7 @@ export function UnifiedMobileApp({
                     id="unifiedNim"
                     className="login-umy-input"
                     type="text"
-                    placeholder="NIM Mahasiswa"
+                    placeholder={isEn ? 'Student ID (NIM)' : 'NIM Mahasiswa'}
                     value={nimInput}
                     onChange={(ev) => setNimInput(ev.target.value)}
                   />
@@ -292,21 +322,27 @@ export function UnifiedMobileApp({
               type="button"
               className="login-umy-link"
               onClick={() =>
-                setLoginHint('Reset password akun UMY melalui layanan SSO MyUMY / BTI UMY.')
+                setLoginHint(
+                  isEn
+                    ? 'Reset your UMY account password via the MyUMY SSO / BTI UMY service.'
+                    : 'Reset password akun UMY melalui layanan SSO MyUMY / BTI UMY.',
+                )
               }
             >
-              Lupa Password
+              {isEn ? 'Forgot Password' : 'Lupa Password'}
             </button>
             <button
               type="button"
               className="login-umy-link"
               onClick={() =>
                 setLoginHint(
-                  'Petugas pos baru dapat login memakai @umy.ac.id lalu diaktifkan oleh Admin.',
+                  isEn
+                    ? 'New station officers can log in with @umy.ac.id and be activated by Admin.'
+                    : 'Petugas pos baru dapat login memakai @umy.ac.id lalu diaktifkan oleh Admin.',
                 )
               }
             >
-              Info akses petugas pos
+              {isEn ? 'Station officer access info' : 'Info akses petugas pos'}
             </button>
           </div>
 
