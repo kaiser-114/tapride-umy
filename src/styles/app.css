@@ -1991,3 +1991,36 @@ tbody tr:last-child td {
     max-width: 100%;
   }
 }
+
+/* Logout Confirmation Modal */
+.confirm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(1, 35, 22, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.confirm-modal-card {
+  width: 100%;
+  max-width: 340px;
+  background: #ffffff;
+  border: 1px solid var(--border-hairline);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 20px 44px rgba(1, 40, 24, 0.22);
+}
+
+.btn-danger {
+  background: var(--negative);
+  color: #ffffff;
+  border-color: var(--negative);
+}
+
+.btn-danger:hover {
+  background: #b91c1c;
+}

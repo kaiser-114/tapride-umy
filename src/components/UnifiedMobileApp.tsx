@@ -113,6 +113,7 @@ export function UnifiedMobileApp({
   const [nimInput, setNimInput] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loginHint, setLoginHint] = useState('');
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [requestStationId, setRequestStationId] = useState('pos-f');
   const [deviceId] = useState<string>(() => getOrCreateDeviceId());
   const [deviceName] = useState<string>(() => {
@@ -438,7 +439,7 @@ export function UnifiedMobileApp({
                 className="header-logout-btn"
                 title="Keluar akun"
                 aria-label="Keluar akun"
-                onClick={handleQuickLogout}
+                onClick={() => setLogoutConfirmOpen(true)}
               >
                 <LogOut size={15} aria-hidden="true" />
               </button>
@@ -526,11 +527,46 @@ export function UnifiedMobileApp({
               </p>
             )}
 
-            <button type="button" className="btn btn-secondary btn-block" onClick={handleQuickLogout}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-block"
+              onClick={() => setLogoutConfirmOpen(true)}
+            >
               <LogOut className="icon" aria-hidden="true" />
               <span>Ganti Akun</span>
             </button>
           </div>
+          {logoutConfirmOpen ? (
+            <div className="confirm-modal-backdrop" role="dialog" aria-modal="true">
+              <div className="confirm-modal-card">
+                <h3 className="card-title" style={{ marginBottom: 6 }}>
+                  Keluar dari Akun?
+                </h3>
+                <p className="muted" style={{ margin: '0 0 16px', fontSize: 13 }}>
+                  Anda harus login kembali untuk menggunakan TapRide UMY.
+                </p>
+                <div className="flex-gap" style={{ justifyContent: 'flex-end' }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setLogoutConfirmOpen(false)}
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => {
+                      setLogoutConfirmOpen(false);
+                      handleQuickLogout();
+                    }}
+                  >
+                    Ya, Keluar
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : null}
         </div>
       );
     }
@@ -549,7 +585,11 @@ export function UnifiedMobileApp({
               </div>
             </div>
           </div>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={handleQuickLogout}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setLogoutConfirmOpen(true)}
+          >
             <LogOut className="icon" aria-hidden="true" />
             <span>Keluar</span>
           </button>
@@ -565,6 +605,38 @@ export function UnifiedMobileApp({
           lockedStationId={activeOfficerEntry.stationId}
           officerDevice={activeOfficerEntry}
         />
+
+        {logoutConfirmOpen ? (
+          <div className="confirm-modal-backdrop" role="dialog" aria-modal="true">
+            <div className="confirm-modal-card">
+              <h3 className="card-title" style={{ marginBottom: 6 }}>
+                Keluar dari Akun?
+              </h3>
+              <p className="muted" style={{ margin: '0 0 16px', fontSize: 13 }}>
+                Anda harus login kembali untuk menampilkan QR Pos penjaga.
+              </p>
+              <div className="flex-gap" style={{ justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setLogoutConfirmOpen(false)}
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => {
+                    setLogoutConfirmOpen(false);
+                    handleQuickLogout();
+                  }}
+                >
+                  Ya, Keluar
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </div>
     );
   }

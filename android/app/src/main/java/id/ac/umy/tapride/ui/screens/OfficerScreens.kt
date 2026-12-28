@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -43,6 +44,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -93,6 +95,30 @@ fun OfficerPendingScreen(
     val isPending = grant.status == OfficerGrantStatus.PENDING
     val stations = state.stations.take(3)
     var selectedStation by remember { mutableStateOf(grant.stationId ?: "pos-f") }
+    var showLogoutDialog by remember { mutableStateOf(false) }
+
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = { Text("Keluar dari Akun?", fontWeight = FontWeight.Bold) },
+            text = { Text("Anda harus login kembali untuk mengakses TapRide UMY.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showLogoutDialog = false
+                        onLogout()
+                    },
+                ) {
+                    Text("Ya, Keluar", color = UmyNegative, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutDialog = false }) {
+                    Text("Batal", color = UmyInkPrimary)
+                }
+            },
+        )
+    }
 
     Scaffold(
         containerColor = UmyCanvas,
@@ -128,7 +154,7 @@ fun OfficerPendingScreen(
                             )
                         }
                     }
-                    IconButton(onClick = onLogout) {
+                    IconButton(onClick = { showLogoutDialog = true }) {
                         Icon(
                             Icons.AutoMirrored.Filled.Logout,
                             contentDescription = "Keluar",
@@ -267,7 +293,7 @@ fun OfficerPendingScreen(
             }
 
             OutlinedButton(
-                onClick = onLogout,
+                onClick = { showLogoutDialog = true },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
             ) {
@@ -293,6 +319,30 @@ fun OfficerActiveScreen(
     val usedCount = tokenEntry?.usedCount ?: 0
 
     var selectedTab by remember { mutableIntStateOf(0) }
+    var showLogoutDialog by remember { mutableStateOf(false) }
+
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = { Text("Keluar dari Akun?", fontWeight = FontWeight.Bold) },
+            text = { Text("Anda harus login kembali untuk menampilkan QR Pos penjaga.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showLogoutDialog = false
+                        onLogout()
+                    },
+                ) {
+                    Text("Ya, Keluar", color = UmyNegative, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutDialog = false }) {
+                    Text("Batal", color = UmyInkPrimary)
+                }
+            },
+        )
+    }
     val pendingReturns = state.activeLoans.filter {
         it.status == LoanStatus.MENUNGGU_VERIFIKASI_FISIK &&
             (it.toStation ?: it.fromStation) == lockedStationId
@@ -346,7 +396,7 @@ fun OfficerActiveScreen(
                             }
                         }
                     }
-                    IconButton(onClick = onLogout) {
+                    IconButton(onClick = { showLogoutDialog = true }) {
                         Icon(
                             Icons.AutoMirrored.Filled.Logout,
                             contentDescription = "Keluar",

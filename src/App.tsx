@@ -93,6 +93,7 @@ export function App() {
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
   const [adminSubmitting, setAdminSubmitting] = useState(false);
   const [adminLoginError, setAdminLoginError] = useState('');
+  const [adminLogoutConfirmOpen, setAdminLogoutConfirmOpen] = useState(false);
 
   const isStandaloneMobile = view !== 'admin';
 
@@ -342,15 +343,44 @@ export function App() {
         <button
           type="button"
           className="btn btn-secondary btn-sm"
-          onClick={() => {
-            setAdminAccount(null);
-            showToast('Keluar dari akun Admin Web');
-          }}
+          onClick={() => setAdminLogoutConfirmOpen(true)}
         >
           <LogOut className="icon" aria-hidden="true" />
           <span>Keluar Admin</span>
         </button>
       </div>
+      {adminLogoutConfirmOpen ? (
+        <div className="confirm-modal-backdrop" role="dialog" aria-modal="true">
+          <div className="confirm-modal-card">
+            <h3 className="card-title" style={{ marginBottom: 6 }}>
+              Keluar dari Panel Admin?
+            </h3>
+            <p className="muted" style={{ margin: '0 0 16px', fontSize: 13 }}>
+              Sesi Admin akan diakhiri dan Anda perlu login kembali.
+            </p>
+            <div className="flex-gap" style={{ justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setAdminLogoutConfirmOpen(false)}
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                onClick={() => {
+                  setAdminLogoutConfirmOpen(false);
+                  setAdminAccount(null);
+                  showToast('Keluar dari akun Admin Web');
+                }}
+              >
+                Ya, Keluar
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       <AdminDashboard
         state={state}
         activeTab={adminTab}

@@ -50,6 +50,7 @@ export function StudentApp({
   const [photoReturnOpen, setPhotoReturnOpen] = useState(false);
   const [selectedBikeId, setSelectedBikeId] = useState('');
   const [safetyChecked, setSafetyChecked] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [expandedHistoryIds, setExpandedHistoryIds] = useState<Record<string, boolean>>({});
   const [bounceY, setBounceY] = useState(0);
   const [bouncingBack, setBouncingBack] = useState(false);
@@ -744,7 +745,7 @@ export function StudentApp({
                 aria-label="Keluar akun"
                 onClick={() => {
                   setAccountMenuOpen(false);
-                  onLogout();
+                  setLogoutConfirmOpen(true);
                 }}
               >
                 <LogOut size={15} aria-hidden="true" />
@@ -885,7 +886,8 @@ export function StudentApp({
 
           <button
             type="button"
-            className={`bottom-nav-item ${activeTab === 'history' ? 'active' : ''}`}
+            className="bottom-nav-item"
+            aria-label="Riwayat"
             onClick={() => onTabChange('history')}
           >
             <span className="bottom-nav-icon">
@@ -894,6 +896,43 @@ export function StudentApp({
             <span>Riwayat</span>
           </button>
         </nav>
+
+        {logoutConfirmOpen ? (
+          <div
+            className="confirm-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="logoutConfirmTitle"
+          >
+            <div className="confirm-modal-card">
+              <h3 id="logoutConfirmTitle" className="card-title" style={{ marginBottom: 6 }}>
+                Keluar dari Akun?
+              </h3>
+              <p className="muted" style={{ margin: '0 0 16px', fontSize: 13 }}>
+                Anda harus login kembali untuk mengakses TapRide UMY.
+              </p>
+              <div className="flex-gap" style={{ justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setLogoutConfirmOpen(false)}
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => {
+                    setLogoutConfirmOpen(false);
+                    onLogout();
+                  }}
+                >
+                  Ya, Keluar
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );
