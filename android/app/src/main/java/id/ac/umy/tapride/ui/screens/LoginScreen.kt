@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
@@ -28,6 +29,8 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -74,7 +77,19 @@ fun LoginScreen(
     var showPassword by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var isEnglish by remember { mutableStateOf(false) }
+    var accountMenuOpen by remember { mutableStateOf(false) }
     var hintMessage by remember { mutableStateOf<String?>(null) }
+
+    val quickAccounts = remember {
+        listOf(
+            Triple("Bagas Setiawan", "bagas.setiawan.ft20@mail.umy.ac.id", "Mahasiswa"),
+            Triple("Nadia Kusuma", "nadia.kusuma.fk24@mail.umy.ac.id", "Mahasiswa"),
+            Triple("Farhan Hakim", "farhan.hakim.ft24@mail.umy.ac.id", "Mahasiswa"),
+            Triple("Bpk. Agus Santoso", "agus.pos@umy.ac.id", "Pos P1"),
+            Triple("Bpk. Suryo Wibowo", "suryo.pos@umy.ac.id", "Pos P2"),
+            Triple("Bpk. Budi Hartono", "budi.jaga@umy.ac.id", "Pending"),
+        )
+    }
 
     val isStudentDomain = email.trim().lowercase().endsWith("@mail.umy.ac.id")
 
@@ -178,12 +193,47 @@ fun LoginScreen(
                     textAlign = TextAlign.Center,
                 )
 
-                CapsuleField(
-                    value = email,
-                    onValueChange = { email = it },
-                    placeholder = if (isEnglish) "UMY Campus Email" else "Email Kampus UMY",
-                    icon = Icons.Default.Person,
-                )
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    CapsuleField(
+                        value = email,
+                        onValueChange = { email = it },
+                        placeholder = if (isEnglish) "UMY Campus Email" else "Email Kampus UMY",
+                        icon = Icons.Default.Person,
+                        trailingIcon = Icons.Default.ArrowDropDown,
+                        onTrailingClick = { accountMenuOpen = !accountMenuOpen },
+                    )
+                    DropdownMenu(
+                        expanded = accountMenuOpen,
+                        onDismissRequest = { accountMenuOpen = false },
+                        modifier = Modifier.background(Color.White),
+                    ) {
+                        quickAccounts.forEach { (accName, accEmail, accRole) ->
+                            DropdownMenuItem(
+                                text = {
+                                    Column {
+                                        Text(
+                                            text = "$accName ($accRole)",
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 13.sp,
+                                            color = UmyInkPrimary,
+                                        )
+                                        Text(
+                                            text = accEmail,
+                                            fontSize = 11.sp,
+                                            color = UmyInkMuted,
+                                        )
+                                    }
+                                },
+                                onClick = {
+                                    email = accEmail
+                                    passwordOrNim = "123456"
+                                    name = accName
+                                    accountMenuOpen = false
+                                },
+                            )
+                        }
+                    }
+                }
 
                 CapsuleField(
                     value = passwordOrNim,
@@ -293,6 +343,8 @@ private fun CapsuleField(
     isPassword: Boolean = false,
     passwordVisible: Boolean = false,
     onTogglePassword: (() -> Unit)? = null,
+    trailingIcon: ImageVector? = null,
+    onTrailingClick: (() -> Unit)? = null,
 ) {
     Row(
         modifier = Modifier
@@ -349,6 +401,15 @@ private fun CapsuleField(
                     contentDescription = "Tampilkan password",
                     tint = UmyEmerald,
                     modifier = Modifier.size(18.dp),
+                )
+            }
+        } else if (trailingIcon != null && onTrailingClick != null) {
+            IconButton(onClick = onTrailingClick, modifier = Modifier.size(28.dp)) {
+                Icon(
+                    imageVector = trailingIcon,
+                    contentDescription = "Pilih akun",
+                    tint = UmyEmerald,
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }

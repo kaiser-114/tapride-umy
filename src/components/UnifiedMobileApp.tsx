@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  ChevronDown,
   Eye,
   EyeOff,
   Globe,
@@ -22,6 +23,7 @@ import type {
 } from '../types/tapride';
 import {
   findOfficerAccessByEmail,
+  getOfficerAccessList,
   getStation,
   isValidStaffUmyEmail,
 } from '../core/engine';
@@ -104,6 +106,7 @@ export function UnifiedMobileApp({
 }: UnifiedMobileAppProps) {
   const [session, setSession] = useState<MobileSession>({ kind: 'none' });
   const [lang, setLang] = useState<'id' | 'en'>('id');
+  const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -185,6 +188,40 @@ export function UnifiedMobileApp({
 
   if (session.kind === 'none') {
     const isEn = lang === 'en';
+    const officerAccounts = getOfficerAccessList(state);
+    const selectableAccounts = [
+      ...state.students.map((s) => ({
+        id: s.id,
+        name: s.name,
+        email: s.email,
+        nim: s.nim,
+        roleLabel: isEn ? 'Student' : 'Mahasiswa',
+      })),
+      ...officerAccounts.map((o) => ({
+        id: o.id,
+        name: o.name,
+        email: o.email,
+        nim: '',
+        roleLabel:
+          o.status === 'active'
+            ? `${isEn ? 'Officer' : 'Penjaga'} ${o.stationId ? getStation(state, o.stationId).code : ''}`
+            : o.status === 'pending'
+              ? 'Pending Grant'
+              : isEn
+                ? 'Officer'
+                : 'Penjaga',
+      })),
+    ];
+
+    const handlePickAccount = (acc: (typeof selectableAccounts)[number]) => {
+      setEmailInput(acc.email);
+      setPasswordInput('123456');
+      setNameInput(acc.name);
+      setNimInput(acc.nim || '123456');
+      setLoginError('');
+      setAccountDropdownOpen(false);
+    };
+
     return (
       <div className="login-umy-stage">
         <div className="login-umy-arch-bg" aria-hidden="true" />
@@ -229,19 +266,53 @@ export function UnifiedMobileApp({
           </p>
 
           <form onSubmit={handleUnifiedLogin} noValidate className="login-umy-form">
-            <div className="login-umy-pill">
-              <span className="login-umy-pill-icon">
-                <User size={18} aria-hidden="true" />
-              </span>
-              <span className="login-umy-pill-divider" aria-hidden="true" />
-              <input
-                id="unifiedEmail"
-                className="login-umy-input"
-                type="email"
-                placeholder={isEn ? 'UMY Campus Email' : 'Email Kampus UMY'}
-                value={emailInput}
-                onChange={(ev) => setEmailInput(ev.target.value)}
-              />
+            <div
+              className="login-umy-picker-wrap"
+              onMouseEnter={() => setAccountDropdownOpen(true)}
+              onMouseLeave={() => setAccountDropdownOpen(false)}
+            >
+              <div className="login-umy-pill">
+                <span className="login-umy-pill-icon">
+                  <User size={18} aria-hidden="true" />
+                </span>
+                <span className="login-umy-pill-divider" aria-hidden="true" />
+                <input
+                  id="unifiedEmail"
+                  className="login-umy-input"
+                  type="email"
+                  placeholder={isEn ? 'UMY Campus Email' : 'Email Kampus UMY'}
+                  value={emailInput}
+                  onFocus={() => setAccountDropdownOpen(true)}
+                  onChange={(ev) => setEmailInput(ev.target.value)}
+                />
+                <button
+                  type="button"
+                  className="login-umy-eye"
+                  aria-label={isEn ? 'Show account list' : 'Tampilkan daftar akun'}
+                  onClick={() => setAccountDropdownOpen((prev) => !prev)}
+                >
+                  <ChevronDown size={17} />
+                </button>
+              </div>
+
+              {accountDropdownOpen ? (
+                <div className="login-umy-dropdown" role="listbox" aria-label="Daftar akun">
+                  {selectableAccounts.map((acc) => (
+                    <button
+                      key={acc.id}
+                      type="button"
+                      className="login-umy-dropdown-item"
+                      onClick={() => handlePickAccount(acc)}
+                    >
+                      <div className="login-umy-dropdown-info">
+                        <span className="login-umy-dropdown-name">{acc.name}</span>
+                        <span className="login-umy-dropdown-email">{acc.email}</span>
+                      </div>
+                      <span className="login-umy-dropdown-role">{acc.roleLabel}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
             </div>
 
             <div className="login-umy-pill">

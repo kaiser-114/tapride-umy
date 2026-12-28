@@ -1826,3 +1826,74 @@ tbody tr:last-child td {
   line-height: 1.45;
   color: #64756c;
 }
+
+.login-umy-picker-wrap {
+  position: relative;
+}
+
+.login-umy-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  background: #ffffff;
+  border: 1px solid #d5e0da;
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 14px 32px rgba(1, 64, 40, 0.16);
+  max-height: 230px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.login-umy-dropdown-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.login-umy-dropdown-item:hover {
+  background: #e6f2ec;
+}
+
+.login-umy-dropdown-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.login-umy-dropdown-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #111915;
+}
+
+.login-umy-dropdown-email {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: #64756c;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.login-umy-dropdown-role {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #014028;
+  background: #e6f2ec;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
