@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, RotateCcw } from 'lucide-react';
+import { Check, ChevronDown, LogOut, RotateCcw, ShieldCheck } from 'lucide-react';
 import type {
   ActionResult,
   AdminTab,
@@ -94,6 +94,9 @@ export function App() {
   const [syncMode, setSyncMode] = useState<SyncMode>('local');
   const [stepperOpen, setStepperOpen] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
+  const [adminAccount, setAdminAccount] = useState<{ name: string; email: string } | null>(null);
+  const [adminEmailInput, setAdminEmailInput] = useState('');
+  const [adminLoginError, setAdminLoginError] = useState('');
 
   const isStandaloneMobile =
     view === 'mobile' &&
@@ -349,18 +352,120 @@ export function App() {
     />
   );
 
-  const adminNode = (
-    <AdminDashboard
-      state={state}
-      activeTab={adminTab}
-      onTabChange={setAdminTab}
-      onResolveTicket={handleResolveTicket}
-      onRestoreStudent={handleRestoreStudent}
-      onGrantOfficerAccess={handleGrantOfficerAccess}
-      onGrantOfficerByEmail={handleGrantOfficerByEmail}
-      onRevokeOfficerAccess={handleRevokeOfficerAccess}
-      onUpdateOfficerStation={handleUpdateOfficerStation}
-    />
+  const handleAdminLoginSubmit = (ev: React.FormEvent) => {
+    ev.preventDefault();
+    const normalized = adminEmailInput.trim().toLowerCase();
+    if (normalized !== 'admin.sarpras@umy.ac.id') {
+      setAdminLoginError('Gunakan akun Admin resmi: admin.sarpras@umy.ac.id');
+      return;
+    }
+    setAdminLoginError('');
+    setAdminAccount({ name: 'Admin Sarpras UMY', email: normalized });
+    showToast('Masuk ke Panel Admin Web sebagai Admin Sarpras UMY');
+  };
+
+  const adminNode = adminAccount ? (
+    <div>
+      <div
+        className="card"
+        style={{
+          marginBottom: 14,
+          padding: '10px 16px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          flexWrap: 'wrap',
+        }}
+      >
+        <div className="flex-gap">
+          <span className="badge badge-positive">
+            <ShieldCheck className="icon" aria-hidden="true" />
+            <span>Admin Aktif</span>
+          </span>
+          <span style={{ fontWeight: 600, fontSize: 13.5 }}>{adminAccount.name}</span>
+          <span className="mono muted" style={{ fontSize: 12 }}>
+            ({adminAccount.email})
+          </span>
+        </div>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={() => {
+            setAdminAccount(null);
+            showToast('Keluar dari akun Admin Web');
+          }}
+        >
+          <LogOut className="icon" aria-hidden="true" />
+          <span>Keluar Admin</span>
+        </button>
+      </div>
+      <AdminDashboard
+        state={state}
+        activeTab={adminTab}
+        onTabChange={setAdminTab}
+        onResolveTicket={handleResolveTicket}
+        onRestoreStudent={handleRestoreStudent}
+        onGrantOfficerAccess={handleGrantOfficerAccess}
+        onGrantOfficerByEmail={handleGrantOfficerByEmail}
+        onRevokeOfficerAccess={handleRevokeOfficerAccess}
+        onUpdateOfficerStation={handleUpdateOfficerStation}
+      />
+    </div>
+  ) : (
+    <div className="card" style={{ maxWidth: 460, margin: '24px auto' }}>
+      <div className="card-header">
+        <div>
+          <h3 className="card-title">Masuk Panel Admin Web</h3>
+          <p className="card-desc">
+            Role Admin memerlukan akun admin untuk mem-promote penjaga pos, memulihkan akun, dan
+            mengelola tiket mekanik
+          </p>
+        </div>
+        <ShieldCheck className="icon" aria-hidden="true" style={{ color: 'var(--accent)' }} />
+      </div>
+      <form onSubmit={handleAdminLoginSubmit} noValidate>
+        <div className="field-group">
+          <label className="field-label" htmlFor="adminWebEmail">
+            Email Akun Admin
+          </label>
+          <input
+            id="adminWebEmail"
+            className="input mono"
+            type="email"
+            placeholder="admin.sarpras@umy.ac.id"
+            value={adminEmailInput}
+            onChange={(ev) => setAdminEmailInput(ev.target.value)}
+          />
+        </div>
+        {adminLoginError ? (
+          <div className="alert-banner alert-negative" style={{ marginBottom: 12 }}>
+            {adminLoginError}
+          </div>
+        ) : null}
+        <button type="submit" className="btn btn-primary btn-block">
+          Masuk dengan Akun Admin
+        </button>
+      </form>
+      <div className="card-divider">
+        <button
+          type="button"
+          className="account-option"
+          style={{ width: '100%', borderColor: 'var(--border-hairline)', background: 'var(--bg-subtle)' }}
+          onClick={() => {
+            setAdminLoginError('');
+            setAdminAccount({ name: 'Admin Sarpras UMY', email: 'admin.sarpras@umy.ac.id' });
+            showToast('Masuk ke Panel Admin Web sebagai Admin Sarpras UMY');
+          }}
+        >
+          <div className="account-option-info">
+            <div className="account-option-name">Admin Sarpras UMY</div>
+            <div className="account-option-meta mono">admin.sarpras@umy.ac.id</div>
+          </div>
+          <span className="badge badge-accent">Akun Admin</span>
+        </button>
+      </div>
+    </div>
   );
 
   const unifiedMobileNode = (

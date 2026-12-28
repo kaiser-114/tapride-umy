@@ -42,6 +42,7 @@ export function AdminDashboard({
   const [locationFilter, setLocationFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<IotStatusFilter>('all');
   const [pendingStationMap, setPendingStationMap] = useState<Record<string, string>>({});
+  const [promoteStationMap, setPromoteStationMap] = useState<Record<string, string>>({});
   const [grantName, setGrantName] = useState('');
   const [grantEmail, setGrantEmail] = useState('');
   const [grantStationId, setGrantStationId] = useState('pos-f');
@@ -57,6 +58,10 @@ export function AdminDashboard({
   const pendingOfficers = officerList.filter((entry) => entry.status === 'pending');
   const activeOfficers = officerList.filter((entry) => entry.status === 'active');
   const revokedOfficers = officerList.filter((entry) => entry.status === 'revoked');
+  const activeOfficerEmails = new Set(activeOfficers.map((o) => o.email.toLowerCase()));
+  const promotableUsers = state.students.filter(
+    (student) => !activeOfficerEmails.has(student.email.toLowerCase()),
+  );
   const maxTrips = Math.max(1, ...state.stations.map((station) => station.trips));
   const issueCount = openTickets.length + suspendedStudents.length;
   const logCount = state.activeLoans.length + state.history.length;
@@ -417,6 +422,74 @@ export function AdminDashboard({
                 <span>Berikan Akses Pos</span>
               </button>
             </form>
+
+            <div className="card-divider">
+              <h4 style={{ margin: '0 0 6px', fontSize: 13.5, fontWeight: 700 }}>
+                Promote / Angkat Akun User Jadi Penjaga Pos
+              </h4>
+              <p className="muted" style={{ margin: '0 0 10px', fontSize: 12 }}>
+                Angkat user terdaftar menjadi Penjaga Pos untuk pos yang dipilih:
+              </p>
+              {promotableUsers.length === 0 ? (
+                <p className="muted" style={{ margin: 0, fontSize: 12 }}>
+                  Semua akun terdaftar sudah menjadi petugas pos aktif.
+                </p>
+              ) : (
+                <div className="list-stack" style={{ gap: 8 }}>
+                  {promotableUsers.map((user) => {
+                    const targetStation = promoteStationMap[user.id] ?? 'pos-f';
+                    return (
+                      <div
+                        key={user.id}
+                        className="list-row"
+                        style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}
+                      >
+                        <div>
+                          <div className="list-row-title">{user.name}</div>
+                          <div className="list-row-sub mono">
+                            {user.email} · NIM {user.nim}
+                          </div>
+                        </div>
+                        <div className="flex-gap">
+                          <select
+                            className="select select-compact"
+                            aria-label={`Pilih pos promote ${user.name}`}
+                            value={targetStation}
+                            onChange={(ev) =>
+                              setPromoteStationMap((prev) => ({
+                                ...prev,
+                                [user.id]: ev.target.value,
+                              }))
+                            }
+                          >
+                            {state.stations.map((station) => (
+                              <option key={station.id} value={station.id}>
+                                {station.name}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            onClick={() =>
+                              onGrantOfficerByEmail({
+                                name: user.name,
+                                email: user.email,
+                                stationId: targetStation,
+                                deviceName: 'HP Penjaga Pos (Promoted Admin)',
+                              })
+                            }
+                          >
+                            <ShieldCheck className="icon" aria-hidden="true" />
+                            <span>Angkat Jadi Penjaga Pos</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             <div className="card-divider">
               <p className="muted" style={{ margin: 0, fontSize: 12 }}>
