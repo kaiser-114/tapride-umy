@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LogOut, ShieldCheck } from 'lucide-react';
+import { ChevronDown, Eye, EyeOff, Lock, LogOut, ShieldCheck, User } from 'lucide-react';
 import type {
   ActionResult,
   AdminTab,
@@ -91,6 +91,11 @@ export function App() {
   const [adminAccount, setAdminAccount] = useState<{ name: string; email: string } | null>(null);
   const [adminEmailInput, setAdminEmailInput] = useState('');
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
+  const [adminShowPassword, setAdminShowPassword] = useState(false);
+  const [adminDropdownOpen, setAdminDropdownOpen] = useState(false);
+  const [adminQuickAccounts, setAdminQuickAccounts] = useState<
+    Array<{ name: string; email: string; password: string }>
+  >([]);
   const [adminSubmitting, setAdminSubmitting] = useState(false);
   const [adminLoginError, setAdminLoginError] = useState('');
   const [adminLogoutConfirmOpen, setAdminLogoutConfirmOpen] = useState(false);
@@ -112,6 +117,24 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (view !== 'admin' || adminAccount) return;
+    fetch('/api/admin-auth', { method: 'GET', cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          ok?: boolean;
+          accounts?: Array<{ name: string; email: string; password: string }>;
+        };
+        if (data.ok && Array.isArray(data.accounts)) {
+          setAdminQuickAccounts(data.accounts);
+        }
+      })
+      .catch(() => {
+        // Ignore when running offline
+      });
+  }, [view, adminAccount]);
+
+  useEffect(() => {
     const bridge = createSyncBridge(
       (remoteState) => {
         setState((prev) => (remoteState.updatedAt >= prev.updatedAt ? remoteState : prev));
@@ -129,6 +152,24 @@ export function App() {
   }, []);
 
   // 1-second dynamic QR rotation countdown (only ticks while tab is visible)
+  useEffect(() => {
+    if (view !== 'admin' || adminAccount) return;
+    fetch('/api/admin-auth', { method: 'GET', cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          ok?: boolean;
+          accounts?: Array<{ name: string; email: string; password: string }>;
+        };
+        if (data.ok && Array.isArray(data.accounts)) {
+          setAdminQuickAccounts(data.accounts);
+        }
+      })
+      .catch(() => {
+        // Ignore when running offline
+      });
+  }, [view, adminAccount]);
+
   useEffect(() => {
     const id = window.setInterval(() => {
       if (document.visibilityState === 'hidden') return;
@@ -496,48 +537,101 @@ export function App() {
               <div className="login-umy-brand">
                 <img src="./assets/icon.svg" alt="Logo TapRide" className="login-umy-logo" />
                 <div>
-                  <div className="login-umy-title">TapRide · Portal Admin</div>
-                  <div className="login-umy-subtitle">Khusus Login Administrator</div>
+                  <div className="login-umy-title">TapRide</div>
+                  <div className="login-umy-subtitle">Sistem Sepeda Kampus</div>
                 </div>
               </div>
               <ShieldCheck size={20} color="#0f5c3a" aria-hidden="true" />
             </div>
 
             <form onSubmit={handleAdminLoginSubmit} noValidate className="login-umy-form">
-              <div className="login-umy-pill">
-                <span className="login-umy-pill-icon">
-                  <ShieldCheck size={18} aria-hidden="true" />
-                </span>
-                <span className="login-umy-pill-divider" aria-hidden="true" />
-                <input
-                  id="adminWebEmail"
-                  className="login-umy-input"
-                  type="email"
-                  placeholder="Email Admin"
-                  value={adminEmailInput}
-                  onChange={(ev) => setAdminEmailInput(ev.target.value)}
-                />
+              <div
+                className="login-umy-picker-wrap"
+                onMouseEnter={() => setAdminDropdownOpen(true)}
+                onMouseLeave={() => setAdminDropdownOpen(false)}
+              >
+                <div className="login-umy-pill">
+                  <span className="login-umy-pill-icon">
+                    <User size={18} aria-hidden="true" />
+                  </span>
+                  <span className="login-umy-pill-divider" aria-hidden="true" />
+                  <input
+                    id="adminWebEmail"
+                    className="login-umy-input"
+                    type="email"
+                    placeholder="Email"
+                    value={adminEmailInput}
+                    onFocus={() => setAdminDropdownOpen(true)}
+                    onChange={(ev) => setAdminEmailInput(ev.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="login-umy-eye"
+                    aria-label="Tampilkan daftar akun"
+                    onClick={() => setAdminDropdownOpen((prev) => !prev)}
+                  >
+                    <ChevronDown size={17} />
+                  </button>
+                </div>
+
+                {adminDropdownOpen ? (
+                  <div className="login-umy-dropdown" role="listbox" aria-label="Daftar akun">
+                    {adminQuickAccounts.length === 0 ? (
+                      <div className="muted" style={{ padding: '8px 10px', fontSize: 12 }}>
+                        Set <code>ADMIN_EMAIL</code> &amp; <code>ADMIN_PASSWORD</code> di Vercel
+                        Environment Variables untuk autofill akun.
+                      </div>
+                    ) : (
+                      adminQuickAccounts.map((acc) => (
+                        <button
+                          key={acc.email}
+                          type="button"
+                          className="login-umy-dropdown-item"
+                          onClick={() => {
+                            setAdminEmailInput(acc.email);
+                            setAdminPasswordInput(acc.password);
+                            setAdminLoginError('');
+                            setAdminDropdownOpen(false);
+                          }}
+                        >
+                          <div className="login-umy-dropdown-info">
+                            <span className="login-umy-dropdown-name">{acc.name}</span>
+                            <span className="login-umy-dropdown-email">{acc.email}</span>
+                          </div>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                ) : null}
               </div>
 
               <div className="login-umy-pill">
                 <span className="login-umy-pill-icon">
-                  <ShieldCheck size={18} aria-hidden="true" />
+                  <Lock size={18} aria-hidden="true" />
                 </span>
                 <span className="login-umy-pill-divider" aria-hidden="true" />
                 <input
                   id="adminWebPassword"
                   className="login-umy-input"
-                  type="password"
-                  placeholder="Password Admin"
+                  type={adminShowPassword ? 'text' : 'password'}
+                  placeholder="Password"
                   value={adminPasswordInput}
                   onChange={(ev) => setAdminPasswordInput(ev.target.value)}
                 />
+                <button
+                  type="button"
+                  className="login-umy-eye"
+                  aria-label={adminShowPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                  onClick={() => setAdminShowPassword((prev) => !prev)}
+                >
+                  {adminShowPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
               </div>
 
               {adminLoginError ? <div className="login-umy-error">{adminLoginError}</div> : null}
 
               <button type="submit" className="login-umy-submit" disabled={adminSubmitting}>
-                {adminSubmitting ? 'Memverifikasi...' : 'Login Admin'}
+                {adminSubmitting ? 'Memverifikasi...' : 'Login'}
               </button>
             </form>
 
