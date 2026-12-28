@@ -305,9 +305,9 @@ fun LoginScreen(
 
                 Text(
                     text = if (isEnglish) {
-                        "Station officer access info ($deviceId · $deviceName)"
+                        "Station officer access info"
                     } else {
-                        "Info akses petugas pos ($deviceId · $deviceName)"
+                        "Info akses petugas pos"
                     },
                     color = UmyEmerald,
                     fontSize = 12.5.sp,
