@@ -69,12 +69,10 @@ class MainActivity : ComponentActivity() {
                         val account = ui.state.currentAccount
                         when {
                             account == null -> LoginScreen(
-                                accounts = ui.state.accounts,
                                 deviceId = ui.deviceId,
                                 deviceName = ui.deviceName,
                                 syncConnected = ui.syncConnected,
                                 onLoginEmail = vm::loginWithEmail,
-                                onLoginPreset = vm::loginPreset,
                             )
 
                             account.role == AccountRole.ADMIN -> AdminRedirectScreen(

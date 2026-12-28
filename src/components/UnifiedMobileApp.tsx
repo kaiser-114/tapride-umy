@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   ExternalLink,
   LogOut,
-  RefreshCw,
   ShieldAlert,
   ShieldCheck,
   Smartphone,
@@ -20,7 +19,6 @@ import type {
 } from '../types/tapride';
 import {
   findOfficerAccessByEmail,
-  getOfficerAccessList,
   getStation,
   isValidStaffUmyEmail,
 } from '../core/engine';
@@ -114,10 +112,9 @@ export function UnifiedMobileApp({
     const ua = navigator.userAgent;
     if (/Android/i.test(ua)) return 'Perangkat Android (Chrome/PWA)';
     if (/iPhone|iPad/i.test(ua)) return 'Perangkat iOS (Safari/PWA)';
-    return 'Browser Demo TapRide';
+    return 'Perangkat Web / PWA';
   });
 
-  const officerList = getOfficerAccessList(state);
   const activeOfficerEntry: OfficerAccessEntry | undefined =
     session.kind === 'officer' ? findOfficerAccessByEmail(state, session.email) : undefined;
 
@@ -263,82 +260,6 @@ export function UnifiedMobileApp({
               Masuk Aplikasi TapRide
             </button>
           </form>
-
-          <div className="card-divider">
-            <div className="account-popover-title" style={{ marginLeft: 0 }}>
-              Akun Demo Cepat (Peran ditentukan oleh akun)
-            </div>
-
-            <div className="list-stack" style={{ gap: 8 }}>
-              <button
-                type="button"
-                className="account-option"
-                style={{ borderColor: 'var(--border-hairline)', background: 'var(--bg-subtle)' }}
-                onClick={() => {
-                  const res = onLoginPreset('m1');
-                  if (res.ok) setSession({ kind: 'student', studentId: 'm1' });
-                }}
-              >
-                <div className="account-option-info">
-                  <div className="account-option-name">Bagas Setiawan</div>
-                  <div className="account-option-meta mono">bagas.setiawan.ft20@mail.umy.ac.id</div>
-                </div>
-                <span className="badge badge-neutral">Mahasiswa</span>
-              </button>
-
-              {officerList.slice(0, 3).map((entry) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  className="account-option"
-                  style={{ borderColor: 'var(--border-hairline)', background: 'var(--bg-subtle)' }}
-                  onClick={() => {
-                    setSession({ kind: 'officer', email: entry.email });
-                    onNotify(
-                      entry.status === 'active'
-                        ? `Masuk sebagai Petugas Pos: ${entry.name}`
-                        : `Status ${entry.name}: menunggu grant Admin Web`,
-                    );
-                  }}
-                >
-                  <div className="account-option-info">
-                    <div className="account-option-name">{entry.name}</div>
-                    <div className="account-option-meta mono">{entry.email}</div>
-                  </div>
-                  <span
-                    className={`badge ${
-                      entry.status === 'active'
-                        ? 'badge-positive'
-                        : entry.status === 'pending'
-                          ? 'badge-warning'
-                          : 'badge-negative'
-                    }`}
-                  >
-                    {entry.status === 'active'
-                      ? `Pos ${entry.stationId ? getStation(state, entry.stationId).code : ''}`
-                      : entry.status === 'pending'
-                        ? 'Pending Grant'
-                        : 'Dicabut'}
-                  </span>
-                </button>
-              ))}
-
-              <button
-                type="button"
-                className="account-option"
-                style={{ borderColor: 'var(--border-hairline)', background: 'var(--bg-subtle)' }}
-                onClick={() => {
-                  setSession({ kind: 'admin', email: ADMIN_EMAIL, name: 'Admin Sarpras UMY' });
-                }}
-              >
-                <div className="account-option-info">
-                  <div className="account-option-name">Admin Sarpras UMY</div>
-                  <div className="account-option-meta mono">{ADMIN_EMAIL}</div>
-                </div>
-                <span className="badge badge-accent">Web Admin</span>
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     );
@@ -487,15 +408,9 @@ export function UnifiedMobileApp({
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
-                className="btn btn-secondary btn-block"
-                style={{ marginBottom: 10 }}
-                onClick={onOpenWebAdmin}
-              >
-                <RefreshCw className="icon" aria-hidden="true" />
-                <span>Simulasi Demo: Buka Panel Admin Web</span>
-              </button>
+              <p className="muted" style={{ margin: '0 0 12px', fontSize: 12.5 }}>
+                Status: Menunggu Admin menyetujui perangkat ini di Panel Admin Web.
+              </p>
             )}
 
             <button type="button" className="btn btn-secondary btn-block" onClick={handleQuickLogout}>

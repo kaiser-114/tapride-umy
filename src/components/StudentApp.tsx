@@ -35,7 +35,7 @@ export function StudentApp({
   activeTab,
   onTabChange,
   onLoginEmail,
-  onLoginPreset,
+  onLoginPreset: _onLoginPreset,
   onLogout,
   onSwitchStudent,
   onScanToken,
@@ -224,44 +224,6 @@ export function StudentApp({
                 Masuk dengan Email UMY
               </button>
             </form>
-
-            <div className="phone-card">
-              <div className="card-header" style={{ marginBottom: 8 }}>
-                <div>
-                  <h3 className="card-title">Akun Demo Cepat</h3>
-                  <p className="card-desc">Pilih akun uji coba langsung</p>
-                </div>
-              </div>
-              <div className="list-stack">
-                {state.students.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    className="account-option"
-                    style={{
-                      borderColor: 'var(--border-hairline)',
-                      background: 'var(--bg-subtle)',
-                    }}
-                    onClick={() => {
-                      const res = onLoginPreset(s.id);
-                      if (res.ok) onTabChange('borrow');
-                    }}
-                  >
-                    <div className="account-option-info">
-                      <div className="account-option-name">{s.name}</div>
-                      <div className="account-option-meta mono">{s.email}</div>
-                    </div>
-                    <span
-                      className={`badge ${
-                        s.status === 'Aktif' ? 'badge-positive' : 'badge-negative'
-                      }`}
-                    >
-                      {s.status === 'Aktif' ? 'Masuk' : 'Ditangguhkan'}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
       </div>

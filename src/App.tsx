@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, LogOut, RotateCcw, ShieldCheck } from 'lucide-react';
+import { LogOut, ShieldCheck } from 'lucide-react';
 import type {
   ActionResult,
   AdminTab,
@@ -37,14 +37,11 @@ import {
   verifyPhysicalReturn,
 } from './core/engine';
 import {
-  clearPersistedState,
   createSyncBridge,
   loadPersistedState,
   type SyncBridge,
   type SyncMode,
 } from './core/sync';
-import { StudentApp } from './components/StudentApp';
-import { OfficerConsole } from './components/OfficerConsole';
 import { AdminDashboard } from './components/AdminDashboard';
 import { UnifiedMobileApp } from './components/UnifiedMobileApp';
 
@@ -56,18 +53,14 @@ function readInitialQueryParams(): {
   const sp = new URLSearchParams(window.location.search);
   const v = sp.get('view');
   const p = sp.get('phase');
-  const isMobileEnv =
-    window.innerWidth < 768 ||
-    (typeof window.matchMedia === 'function' &&
-      window.matchMedia('(display-mode: standalone)').matches);
 
-  if (v === 'mobile' || v === 'split' || v === 'student' || v === 'officer' || v === 'admin') {
+  if (v === 'mobile' || v === 'admin') {
     const phase: ImplementationPhase | null = p === 'pilot' || p === 'iot' ? p : null;
     return { view: v, explicitView: true, phase };
   }
 
   const phase: ImplementationPhase | null = p === 'pilot' || p === 'iot' ? p : null;
-  return { view: isMobileEnv ? 'mobile' : 'split', explicitView: false, phase };
+  return { view: 'mobile', explicitView: false, phase };
 }
 
 export function App() {
@@ -92,7 +85,6 @@ export function App() {
   const [officerTab, setOfficerTab] = useState<OfficerTab>('qr');
   const [adminTab, setAdminTab] = useState<AdminTab>('overview');
   const [syncMode, setSyncMode] = useState<SyncMode>('local');
-  const [stepperOpen, setStepperOpen] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
   const [adminAccount, setAdminAccount] = useState<{ name: string; email: string } | null>(null);
   const [adminEmailInput, setAdminEmailInput] = useState('');
@@ -292,65 +284,17 @@ export function App() {
     [commitState, showToast, state],
   );
 
-  const handleReset = useCallback(() => {
-    clearPersistedState();
-    const fresh = createInitialState();
-    commitState(fresh, { force: true });
-    setStudentTab('borrow');
-    setOfficerTab('qr');
-    setAdminTab('overview');
-    showToast('Simulasi dikembalikan ke kondisi awal');
-  }, [commitState, showToast]);
-
   const handleOpenWebAdmin = useCallback(() => {
     setView('admin');
     setAdminTab('access');
   }, []);
-
-  const demoSteps = [
-    { label: 'Cek Sepeda', done: state.demoProgress.checkedStock },
-    { label: 'Scan QR & Pinjam', done: state.demoProgress.borrowedBike },
-    { label: 'Kembalikan (QR / Foto)', done: state.demoProgress.returnedBike },
-    { label: 'Lapor Rem → Mekanik', done: state.demoProgress.reportedDamage },
-    { label: 'Tahap 2 Smart-Lock IoT', done: state.demoProgress.inspectedIot },
-  ];
-  const completedCount = demoSteps.filter((s) => s.done).length;
 
   const syncBadgeLabel =
     syncMode === 'cloud'
       ? 'Sinkron Cloud Live'
       : syncMode === 'lan'
         ? 'Sinkron LAN Live'
-        : 'Sinkron Multi-Tab';
-
-  const studentNode = (
-    <StudentApp
-      state={state}
-      activeTab={studentTab}
-      onTabChange={handleStudentTabChange}
-      onLoginEmail={handleLoginEmail}
-      onLoginPreset={handleLoginPreset}
-      onLogout={handleLogout}
-      onSwitchStudent={handleSwitchStudent}
-      onScanToken={handleScanToken}
-      onCancelScanState={handleCancelScanState}
-      onBorrowBike={handleBorrowBike}
-      onSubmitPhotoReturn={handleSubmitPhotoReturn}
-      onReportDamage={handleReportDamage}
-      onNotify={showToast}
-    />
-  );
-
-  const officerNode = (
-    <OfficerConsole
-      state={state}
-      activeTab={officerTab}
-      onTabChange={setOfficerTab}
-      onSelectStation={handleSelectStation}
-      onVerifyReturn={handleVerifyReturn}
-      onRotateQrManual={handleRotateQrManual}
-    />
-  );
+        : 'Mode Lokal';
 
   const handleAdminLoginSubmit = (ev: React.FormEvent) => {
     ev.preventDefault();
@@ -447,24 +391,9 @@ export function App() {
           Masuk dengan Akun Admin
         </button>
       </form>
-      <div className="card-divider">
-        <button
-          type="button"
-          className="account-option"
-          style={{ width: '100%', borderColor: 'var(--border-hairline)', background: 'var(--bg-subtle)' }}
-          onClick={() => {
-            setAdminLoginError('');
-            setAdminAccount({ name: 'Admin Sarpras UMY', email: 'admin.sarpras@umy.ac.id' });
-            showToast('Masuk ke Panel Admin Web sebagai Admin Sarpras UMY');
-          }}
-        >
-          <div className="account-option-info">
-            <div className="account-option-name">Admin Sarpras UMY</div>
-            <div className="account-option-meta mono">admin.sarpras@umy.ac.id</div>
-          </div>
-          <span className="badge badge-accent">Akun Admin</span>
-        </button>
-      </div>
+      <p className="muted" style={{ margin: '12px 0 0', fontSize: 12 }}>
+        Masuk menggunakan email akun admin kampus yang terdaftar.
+      </p>
     </div>
   );
 
@@ -519,14 +448,11 @@ export function App() {
             </div>
           </div>
 
-          <nav className="nav-tabs" aria-label="Tampilan perangkat">
+          <nav className="nav-tabs" aria-label="Navigasi aplikasi">
             {(
               [
-                ['split', 'Demo Sinkron'],
-                ['mobile', 'Aplikasi HP'],
-                ['student', 'Mahasiswa'],
-                ['officer', 'Petugas Pos'],
-                ['admin', 'Admin Web'],
+                ['mobile', 'Aplikasi TapRide'],
+                ['admin', 'Panel Admin'],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -584,63 +510,14 @@ export function App() {
               <span className="dot" />
               {syncBadgeLabel}
             </span>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={handleReset}>
-              <RotateCcw className="icon" aria-hidden="true" />
-              Reset Simulasi
-            </button>
           </div>
         </section>
 
-        <section className="demo-stepper" aria-label="Alur demo interaktif">
-          <button
-            type="button"
-            className="demo-stepper-header"
-            aria-expanded={stepperOpen}
-            onClick={() => setStepperOpen((o) => !o)}
-          >
-            <span className="demo-stepper-title">
-              Alur Demo Interaktif
-              <span className="badge badge-accent tabular">
-                {completedCount}/5 selesai
-              </span>
-            </span>
-            <ChevronDown
-              size={16}
-              style={{
-                transform: stepperOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                transition: 'transform 160ms var(--ease)',
-                color: 'var(--ink-muted)',
-              }}
-              aria-hidden="true"
-            />
-          </button>
-
-          {stepperOpen && (
-            <div className="demo-stepper-grid">
-              {demoSteps.map((step, idx) => (
-                <div key={step.label} className={`demo-step-pill ${step.done ? 'done' : ''}`}>
-                  <span className="demo-step-num">
-                    {step.done ? <Check size={12} aria-hidden="true" /> : idx + 1}
-                  </span>
-                  <span>{step.label}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {view === 'split' && (
-          <section className="split-layout">
-            <div className="phone-wrap">{studentNode}</div>
-            <div>{officerNode}</div>
-          </section>
+        {view === 'admin' ? (
+          <section>{adminNode}</section>
+        ) : (
+          <section className="mobile-view-wrap">{unifiedMobileNode}</section>
         )}
-        {view === 'mobile' && <section className="mobile-view-wrap">{unifiedMobileNode}</section>}
-        {view === 'student' && (
-          <section className="phone-wrap">{studentNode}</section>
-        )}
-        {view === 'officer' && <section>{officerNode}</section>}
-        {view === 'admin' && <section>{adminNode}</section>}
       </main>
 
       {toast && (
