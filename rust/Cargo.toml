@@ -1,3 +1,0 @@
-[workspace]
-members = ["tapride-core", "tapride-jni"]
-resolver = "2"
