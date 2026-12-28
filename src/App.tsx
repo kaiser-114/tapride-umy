@@ -456,6 +456,75 @@ export function App() {
     );
   }
 
+  if (!adminAccount) {
+    return (
+      <>
+        <main className="login-umy-stage">
+          <div className="login-umy-arch-bg" aria-hidden="true" />
+          <div className="login-umy-card">
+            <div className="login-umy-top">
+              <div className="login-umy-brand">
+                <img src="./assets/icon.svg" alt="Logo TapRide" className="login-umy-logo" />
+                <div>
+                  <div className="login-umy-title">TapRide · Portal Admin</div>
+                  <div className="login-umy-subtitle">Khusus Login Administrator</div>
+                </div>
+              </div>
+              <ShieldCheck size={20} color="#0f5c3a" aria-hidden="true" />
+            </div>
+
+            <form onSubmit={handleAdminLoginSubmit} noValidate className="login-umy-form">
+              <div className="login-umy-pill">
+                <span className="login-umy-pill-icon">
+                  <ShieldCheck size={18} aria-hidden="true" />
+                </span>
+                <span className="login-umy-pill-divider" aria-hidden="true" />
+                <input
+                  id="adminWebEmail"
+                  className="login-umy-input"
+                  type="email"
+                  placeholder="Email Admin"
+                  value={adminEmailInput}
+                  onChange={(ev) => setAdminEmailInput(ev.target.value)}
+                />
+              </div>
+
+              <div className="login-umy-pill">
+                <span className="login-umy-pill-icon">
+                  <ShieldCheck size={18} aria-hidden="true" />
+                </span>
+                <span className="login-umy-pill-divider" aria-hidden="true" />
+                <input
+                  id="adminWebPassword"
+                  className="login-umy-input"
+                  type="password"
+                  placeholder="Password Admin"
+                  value={adminPasswordInput}
+                  onChange={(ev) => setAdminPasswordInput(ev.target.value)}
+                />
+              </div>
+
+              {adminLoginError ? <div className="login-umy-error">{adminLoginError}</div> : null}
+
+              <button type="submit" className="login-umy-submit" disabled={adminSubmitting}>
+                {adminSubmitting ? 'Memverifikasi...' : 'Login Admin'}
+              </button>
+            </form>
+
+            <p className="login-umy-copyright" style={{ marginTop: 18 }}>
+              Copyright © 2026 TapRide. All rights reserved
+            </p>
+          </div>
+        </main>
+        {toast && (
+          <div className="toast" role="status" aria-live="polite">
+            {toast}
+          </div>
+        )}
+      </>
+    );
+  }
+
   return (
     <>
       <header className="topbar">
@@ -463,7 +532,7 @@ export function App() {
           <div className="brand">
             <img src="./assets/icon.svg" alt="Logo TapRide UMY" className="brand-logo" />
             <div>
-              <h1 className="brand-title">TapRide UMY · Portal Admin</h1>
+              <h1 className="brand-title">TapRide · Portal Admin</h1>
               <p className="brand-sub">Kontrol Akses Pos, Armada &amp; Pemeliharaan</p>
             </div>
           </div>
