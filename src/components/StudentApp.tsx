@@ -52,11 +52,63 @@ export function StudentApp({
   const [safetyChecked, setSafetyChecked] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [expandedHistoryIds, setExpandedHistoryIds] = useState<Record<string, boolean>>({});
-  const [bounceY, setBounceY] = useState(0);
-  const [bouncingBack, setBouncingBack] = useState(false);
   const bodyScrollRef = useRef<HTMLDivElement | null>(null);
-  const touchStartYRef = useRef<number | null>(null);
+  const bodyInnerRef = useRef<HTMLDivElement | null>(null);
+  const bounceOffsetRef = useRef(0);
+  const edgeAnchorYRef = useRef<number | null>(null);
+  const wheelAccumRef = useRef(0);
   const wheelTimerRef = useRef<number | null>(null);
+  const springRafRef = useRef<number | null>(null);
+
+  const applyBounceTransform = (offset: number) => {
+    bounceOffsetRef.current = offset;
+    const inner = bodyInnerRef.current;
+    if (!inner) return;
+    inner.style.transform =
+      offset === 0 ? 'translate3d(0, 0, 0)' : `translate3d(0, ${offset.toFixed(2)}px, 0)`;
+  };
+
+  const cancelSpringReturn = () => {
+    if (springRafRef.current !== null) {
+      window.cancelAnimationFrame(springRafRef.current);
+      springRafRef.current = null;
+    }
+  };
+
+  const rubberBand = (delta: number, max = 56): number => {
+    const abs = Math.abs(delta);
+    return Math.sign(delta) * ((max * abs) / (abs + max * 1.4));
+  };
+
+  const startSpringReturn = () => {
+    cancelSpringReturn();
+    let lastTime = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      const current = bounceOffsetRef.current;
+      const next = current * Math.exp(-11 * dt);
+      if (Math.abs(next) < 0.25) {
+        applyBounceTransform(0);
+        springRafRef.current = null;
+        return;
+      }
+      applyBounceTransform(next);
+      springRafRef.current = window.requestAnimationFrame(step);
+    };
+    springRafRef.current = window.requestAnimationFrame(step);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (springRafRef.current !== null) {
+        window.cancelAnimationFrame(springRafRef.current);
+      }
+      if (wheelTimerRef.current !== null) {
+        window.clearTimeout(wheelTimerRef.current);
+      }
+    };
+  }, []);
 
   // Login form state
   const [loginName, setLoginName] = useState('');
@@ -789,30 +841,48 @@ export function StudentApp({
           ref={bodyScrollRef}
           onTouchStart={(e) => {
             if (e.touches.length === 1) {
-              touchStartYRef.current = e.touches[0].clientY;
-              setBouncingBack(false);
+              cancelSpringReturn();
+              edgeAnchorYRef.current = null;
             }
           }}
           onTouchMove={(e) => {
             const el = bodyScrollRef.current;
-            const startY = touchStartYRef.current;
-            if (!el || startY === null || e.touches.length !== 1) return;
-            const delta = e.touches[0].clientY - startY;
+            if (!el || e.touches.length !== 1) return;
+            const currentY = e.touches[0].clientY;
             const atTop = el.scrollTop <= 0;
             const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+            if (!atTop && !atBottom) {
+              edgeAnchorYRef.current = null;
+              if (bounceOffsetRef.current !== 0) {
+                applyBounceTransform(0);
+              }
+              return;
+            }
+            if (edgeAnchorYRef.current === null) {
+              edgeAnchorYRef.current = currentY;
+              return;
+            }
+            const delta = currentY - edgeAnchorYRef.current;
             if ((atTop && delta > 0) || (atBottom && delta < 0)) {
-              const damped = Math.sign(delta) * Math.min(48, Math.abs(delta) * 0.35);
-              setBouncingBack(false);
-              setBounceY(damped);
-            } else if (bounceY !== 0) {
-              setBounceY(0);
+              cancelSpringReturn();
+              applyBounceTransform(rubberBand(delta, 58));
+            } else {
+              edgeAnchorYRef.current = null;
+              if (bounceOffsetRef.current !== 0) {
+                applyBounceTransform(0);
+              }
             }
           }}
           onTouchEnd={() => {
-            touchStartYRef.current = null;
-            if (bounceY !== 0) {
-              setBouncingBack(true);
-              setBounceY(0);
+            edgeAnchorYRef.current = null;
+            if (bounceOffsetRef.current !== 0) {
+              startSpringReturn();
+            }
+          }}
+          onTouchCancel={() => {
+            edgeAnchorYRef.current = null;
+            if (bounceOffsetRef.current !== 0) {
+              startSpringReturn();
             }
           }}
           onWheel={(e) => {
@@ -821,29 +891,23 @@ export function StudentApp({
             const atTop = el.scrollTop <= 0;
             const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
             if ((atTop && e.deltaY < 0) || (atBottom && e.deltaY > 0)) {
-              const pull = -e.deltaY;
-              const damped = Math.sign(pull) * Math.min(34, Math.abs(pull) * 0.35);
-              setBouncingBack(false);
-              setBounceY(damped);
+              cancelSpringReturn();
+              wheelAccumRef.current = Math.max(
+                -220,
+                Math.min(220, wheelAccumRef.current - e.deltaY * 0.55),
+              );
+              applyBounceTransform(rubberBand(wheelAccumRef.current, 46));
               if (wheelTimerRef.current !== null) {
                 window.clearTimeout(wheelTimerRef.current);
               }
               wheelTimerRef.current = window.setTimeout(() => {
-                setBouncingBack(true);
-                setBounceY(0);
-              }, 130);
+                wheelAccumRef.current = 0;
+                startSpringReturn();
+              }, 95);
             }
           }}
         >
-          <div
-            className="phone-body-inner"
-            style={{
-              transform: `translateY(${bounceY}px)`,
-              transition: bouncingBack
-                ? 'transform 320ms cubic-bezier(0.22, 1.32, 0.36, 1)'
-                : 'none',
-            }}
-          >
+          <div className="phone-body-inner" ref={bodyInnerRef}>
             {student.status === 'Auto-Suspended' && (
               <div className="alert-banner alert-negative">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, marginBottom: 4 }}>
