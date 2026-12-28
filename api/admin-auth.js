@@ -18,20 +18,9 @@ export default async function handler(req, res) {
   const configuredName = process.env.ADMIN_NAME || 'Administrator TapRide';
 
   if (req.method === 'GET') {
-    if (!configuredEmail || !configuredPassword) {
-      res.status(200).json({ ok: true, configured: false, accounts: [] });
-      return;
-    }
     res.status(200).json({
       ok: true,
-      configured: true,
-      accounts: [
-        {
-          name: configuredName,
-          email: configuredEmail,
-          password: configuredPassword,
-        },
-      ],
+      configured: Boolean(configuredEmail && configuredPassword),
     });
     return;
   }
