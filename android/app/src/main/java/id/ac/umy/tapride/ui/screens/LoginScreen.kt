@@ -52,9 +52,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ac.umy.tapride.R
+import id.ac.umy.tapride.ui.theme.UmyBorder
+import id.ac.umy.tapride.ui.theme.UmyCanvas
 import id.ac.umy.tapride.ui.theme.UmyDeepGreen
 import id.ac.umy.tapride.ui.theme.UmyEmerald
-import id.ac.umy.tapride.ui.theme.UmyGold
+import id.ac.umy.tapride.ui.theme.UmyInkMuted
+import id.ac.umy.tapride.ui.theme.UmyInkPrimary
+import id.ac.umy.tapride.ui.theme.UmyInkSecondary
+import id.ac.umy.tapride.ui.theme.UmyMintSoft
+import id.ac.umy.tapride.ui.theme.UmySubtle
 
 @Composable
 fun LoginScreen(
@@ -76,7 +82,7 @@ fun LoginScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(Color(0xFF063422), UmyEmerald, Color(0xFF1A7049)),
+                    colors = listOf(UmyMintSoft, UmyCanvas, UmyMintSoft),
                 ),
             )
             .verticalScroll(rememberScrollState())
@@ -86,9 +92,9 @@ fun LoginScreen(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
-            color = Color(0xEA082218),
-            border = BorderStroke(1.dp, UmyGold.copy(alpha = 0.28f)),
-            shadowElevation = 12.dp,
+            color = Color.White,
+            border = BorderStroke(1.dp, UmyBorder),
+            shadowElevation = 10.dp,
         ) {
             Column(
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 22.dp),
@@ -112,13 +118,13 @@ fun LoginScreen(
                         Column {
                             Text(
                                 text = "TapRide UMY",
-                                color = Color.White,
+                                color = UmyDeepGreen,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
                                 text = if (syncConnected) "Terhubung Server Kampus" else "Mode Lokal",
-                                color = Color.White.copy(alpha = 0.72f),
+                                color = UmyInkMuted,
                                 fontSize = 11.sp,
                             )
                         }
@@ -126,8 +132,8 @@ fun LoginScreen(
 
                     Surface(
                         shape = RoundedCornerShape(999.dp),
-                        color = Color.Transparent,
-                        border = BorderStroke(1.2.dp, UmyGold.copy(alpha = 0.75f)),
+                        color = UmyMintSoft,
+                        border = BorderStroke(1.2.dp, UmyEmerald),
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -137,12 +143,12 @@ fun LoginScreen(
                             Icon(
                                 imageVector = Icons.Default.Language,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = UmyDeepGreen,
                                 modifier = Modifier.size(14.dp),
                             )
                             Text(
                                 text = "ID",
-                                color = Color.White,
+                                color = UmyDeepGreen,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -152,7 +158,7 @@ fun LoginScreen(
 
                 Text(
                     text = "*Gunakan akun kampus UMY (@mail.umy.ac.id untuk mahasiswa atau @umy.ac.id untuk petugas pos)",
-                    color = Color.White.copy(alpha = 0.9f),
+                    color = UmyInkSecondary,
                     fontSize = 12.5.sp,
                     lineHeight = 18.sp,
                     textAlign = TextAlign.Center,
@@ -187,13 +193,13 @@ fun LoginScreen(
                 if (hintMessage != null) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = UmyGold.copy(alpha = 0.14f),
-                        border = BorderStroke(1.dp, UmyGold.copy(alpha = 0.35f)),
+                        color = UmyMintSoft,
+                        border = BorderStroke(1.dp, UmyEmerald.copy(alpha = 0.25f)),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
                             text = hintMessage.orEmpty(),
-                            color = Color(0xFFFEF6DC),
+                            color = UmyDeepGreen,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(10.dp),
                             textAlign = TextAlign.Center,
@@ -208,8 +214,8 @@ fun LoginScreen(
                         .height(50.dp),
                     shape = RoundedCornerShape(999.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = UmyGold,
-                        contentColor = UmyDeepGreen,
+                        containerColor = UmyEmerald,
+                        contentColor = Color.White,
                     ),
                 ) {
                     Text(
@@ -221,7 +227,7 @@ fun LoginScreen(
 
                 Text(
                     text = "Lupa Password",
-                    color = UmyGold,
+                    color = UmyEmerald,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clickable {
@@ -231,7 +237,7 @@ fun LoginScreen(
 
                 Text(
                     text = "Info akses petugas pos ($deviceId · $deviceName)",
-                    color = UmyGold,
+                    color = UmyEmerald,
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
@@ -242,7 +248,7 @@ fun LoginScreen(
 
                 Text(
                     text = "Copyright © 2026 Universitas Muhammadiyah Yogyakarta. All rights reserved",
-                    color = Color.White.copy(alpha = 0.8f),
+                    color = UmyInkMuted,
                     fontSize = 11.sp,
                     lineHeight = 16.sp,
                     textAlign = TextAlign.Center,
@@ -266,15 +272,15 @@ private fun CapsuleField(
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp)
-            .border(1.5.dp, UmyGold, RoundedCornerShape(999.dp))
-            .background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(999.dp))
+            .border(1.5.dp, UmyEmerald, RoundedCornerShape(999.dp))
+            .background(UmySubtle, RoundedCornerShape(999.dp))
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = UmyGold,
+            tint = UmyEmerald,
             modifier = Modifier.size(19.dp),
         )
         Spacer(Modifier.width(10.dp))
@@ -282,7 +288,7 @@ private fun CapsuleField(
             modifier = Modifier
                 .width(1.dp)
                 .height(22.dp)
-                .background(Color.White.copy(alpha = 0.28f)),
+                .background(UmyBorder),
         )
         Spacer(Modifier.width(12.dp))
         Box(
@@ -292,7 +298,7 @@ private fun CapsuleField(
             if (value.isEmpty()) {
                 Text(
                     text = placeholder,
-                    color = Color.White.copy(alpha = 0.58f),
+                    color = UmyInkMuted,
                     fontSize = 13.5.sp,
                 )
             }
@@ -300,8 +306,8 @@ private fun CapsuleField(
                 value = value,
                 onValueChange = onValueChange,
                 singleLine = true,
-                textStyle = TextStyle(color = Color.White, fontSize = 13.5.sp),
-                cursorBrush = SolidColor(UmyGold),
+                textStyle = TextStyle(color = UmyInkPrimary, fontSize = 13.5.sp),
+                cursorBrush = SolidColor(UmyEmerald),
                 visualTransformation = if (isPassword && !passwordVisible) {
                     PasswordVisualTransformation()
                 } else {
@@ -315,7 +321,7 @@ private fun CapsuleField(
                 Icon(
                     imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                     contentDescription = "Tampilkan password",
-                    tint = UmyGold,
+                    tint = UmyEmerald,
                     modifier = Modifier.size(18.dp),
                 )
             }

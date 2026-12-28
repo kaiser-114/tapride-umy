@@ -1599,7 +1599,7 @@ tbody tr:last-child td {
   }
 }
 
-/* Reference-inspired UMY Login Stage (UMY Green & Gold Palette) */
+/* Reference-inspired UMY Login Stage (TapRide UMY Light + Emerald Palette) */
 .login-umy-stage {
   position: relative;
   min-height: 100vh;
@@ -1609,7 +1609,7 @@ tbody tr:last-child td {
   justify-content: center;
   padding: 20px 16px;
   overflow: hidden;
-  background: linear-gradient(165deg, #073925 0%, #0f5c3a 48%, #1d734b 100%);
+  background: linear-gradient(165deg, #e6f2ec 0%, #f4f6f5 52%, #e9f3ee 100%);
 }
 
 .login-umy-arch-bg {
@@ -1617,12 +1617,11 @@ tbody tr:last-child td {
   inset: 0;
   pointer-events: none;
   background-image:
-    radial-gradient(circle at 50% 18%, rgba(247, 184, 0, 0.22) 0%, transparent 45%),
-    linear-gradient(180deg, rgba(1, 35, 22, 0.15) 0%, rgba(1, 35, 22, 0.65) 100%),
+    radial-gradient(circle at 50% 14%, rgba(15, 92, 58, 0.1) 0%, transparent 48%),
     repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.04) 0px,
-      rgba(255, 255, 255, 0.04) 2px,
+      rgba(1, 64, 40, 0.03) 0px,
+      rgba(1, 64, 40, 0.03) 2px,
       transparent 2px,
       transparent 64px
     );
@@ -1633,13 +1632,12 @@ tbody tr:last-child td {
   z-index: 2;
   width: 100%;
   max-width: 400px;
-  background: rgba(8, 34, 24, 0.92);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(247, 184, 0, 0.28);
+  background: #ffffff;
+  border: 1px solid #e1e8e4;
   border-radius: 26px;
-  padding: 22px 22px 24px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
-  color: #f4f6f5;
+  padding: 24px 22px 24px;
+  box-shadow: 0 20px 48px rgba(1, 64, 40, 0.1);
+  color: #111915;
 }
 
 .login-umy-top {
@@ -1665,13 +1663,13 @@ tbody tr:last-child td {
 .login-umy-title {
   font-size: 16px;
   font-weight: 700;
-  color: #ffffff;
+  color: #014028;
   line-height: 1.15;
 }
 
 .login-umy-subtitle {
   font-size: 11.5px;
-  color: rgba(230, 242, 236, 0.78);
+  color: #64756c;
 }
 
 .login-umy-lang {
@@ -1680,8 +1678,9 @@ tbody tr:last-child td {
   gap: 5px;
   padding: 5px 11px;
   border-radius: 999px;
-  border: 1.25px solid rgba(247, 184, 0, 0.65);
-  color: #ffffff;
+  border: 1.25px solid #0f5c3a;
+  background: #e6f2ec;
+  color: #014028;
   font-size: 12px;
   font-weight: 700;
 }
@@ -1691,11 +1690,14 @@ tbody tr:last-child td {
   text-align: center;
   font-size: 12.5px;
   line-height: 1.5;
-  color: rgba(244, 246, 245, 0.92);
+  color: #3a4a42;
 }
 
 .login-umy-lead code {
-  color: #f7b800;
+  color: #0f5c3a;
+  background: #e6f2ec;
+  padding: 1px 5px;
+  border-radius: 5px;
   font-family: var(--font-mono);
   font-size: 11.5px;
 }
@@ -1712,8 +1714,8 @@ tbody tr:last-child td {
   height: 48px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1.5px solid #f7b800;
-  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid #0f5c3a;
+  background: #f9fbfa;
 }
 
 .login-umy-pill.compact {
@@ -1722,7 +1724,7 @@ tbody tr:last-child td {
 }
 
 .login-umy-pill-icon {
-  color: #f7b800;
+  color: #0f5c3a;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1732,7 +1734,7 @@ tbody tr:last-child td {
 .login-umy-pill-divider {
   width: 1px;
   height: 22px;
-  background: rgba(255, 255, 255, 0.28);
+  background: #d5e0da;
   margin: 0 12px;
   flex-shrink: 0;
 }
@@ -1742,18 +1744,18 @@ tbody tr:last-child td {
   border: none;
   outline: none;
   background: transparent;
-  color: #ffffff;
+  color: #111915;
   font-size: 13.5px;
 }
 
 .login-umy-input::placeholder {
-  color: rgba(230, 242, 236, 0.58);
+  color: #64756c;
 }
 
 .login-umy-eye {
   border: none;
   background: transparent;
-  color: #f7b800;
+  color: #0f5c3a;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -1766,16 +1768,16 @@ tbody tr:last-child td {
   margin-top: 4px;
   border: none;
   border-radius: 999px;
-  background: #f7b800;
-  color: #014028;
+  background: #0f5c3a;
+  color: #ffffff;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 120ms ease, filter 120ms ease;
+  transition: transform 120ms ease, background-color 120ms ease;
 }
 
 .login-umy-submit:hover {
-  filter: brightness(1.05);
+  background: #0b472d;
 }
 
 .login-umy-submit:active {
@@ -1786,18 +1788,18 @@ tbody tr:last-child td {
   border-radius: 12px;
   padding: 9px 12px;
   font-size: 12px;
-  background: rgba(220, 38, 38, 0.2);
-  border: 1px solid rgba(248, 113, 113, 0.45);
-  color: #fecaca;
+  background: #fee2e2;
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  color: #991b1b;
 }
 
 .login-umy-hint {
   border-radius: 12px;
   padding: 9px 12px;
   font-size: 12px;
-  background: rgba(247, 184, 0, 0.14);
-  border: 1px solid rgba(247, 184, 0, 0.35);
-  color: #fef6dc;
+  background: #e6f2ec;
+  border: 1px solid rgba(15, 92, 58, 0.25);
+  color: #014028;
 }
 
 .login-umy-links {
@@ -1811,7 +1813,7 @@ tbody tr:last-child td {
 .login-umy-link {
   border: none;
   background: transparent;
-  color: #f7b800;
+  color: #0f5c3a;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -1822,5 +1824,5 @@ tbody tr:last-child td {
   text-align: center;
   font-size: 11.5px;
   line-height: 1.45;
-  color: rgba(230, 242, 236, 0.8);
+  color: #64756c;
 }
