@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Cpu, RotateCcw, ShieldCheck, ShieldOff, Smartphone, UserPlus } from 'lucide-react';
+import { Check, Cpu, RotateCcw, ShieldCheck, ShieldOff, UserPlus } from 'lucide-react';
 import type {
   AdminDashboardProps,
   AdminTab,
@@ -46,7 +46,6 @@ export function AdminDashboard({
   const [grantName, setGrantName] = useState('');
   const [grantEmail, setGrantEmail] = useState('');
   const [grantStationId, setGrantStationId] = useState('pos-f');
-  const [grantDeviceName, setGrantDeviceName] = useState('');
   const [grantError, setGrantError] = useState('');
 
   const totalTrips = state.stations.reduce((acc, station) => acc + station.trips, 0);
@@ -88,7 +87,7 @@ export function AdminDashboard({
       name: grantName,
       email: grantEmail,
       stationId: grantStationId,
-      deviceName: grantDeviceName || 'HP Android Petugas',
+      deviceName: 'Perangkat Petugas',
     });
     if (!res.ok) {
       setGrantError(res.message);
@@ -97,7 +96,6 @@ export function AdminDashboard({
     setGrantError('');
     setGrantName('');
     setGrantEmail('');
-    setGrantDeviceName('');
   };
 
   return (
@@ -128,200 +126,208 @@ export function AdminDashboard({
       </div>
 
       {activeTab === 'access' ? (
-        <div className="admin-grid">
-          <div>
-            <div className="card">
-              <div className="card-header">
-                <div>
-                  <h3 className="card-title">Pengajuan Perangkat Pos Menunggu Grant</h3>
-                  <p className="card-desc">
-                    Petugas tidak dapat menampilkan QR pos di HP sebelum disetujui Admin di sini
-                  </p>
-                </div>
-                <span
-                  className={`badge tabular ${
-                    pendingOfficers.length > 0 ? 'badge-warning' : 'badge-neutral'
-                  }`}
-                >
-                  {pendingOfficers.length} menunggu
-                </span>
-              </div>
-
-              {pendingOfficers.length === 0 ? (
-                <p className="muted" style={{ margin: 0 }}>
-                  Tidak ada pengajuan perangkat pos baru yang menunggu persetujuan
-                </p>
-              ) : (
-                <div className="list-stack">
-                  {pendingOfficers.map((entry) => {
-                    const selectedStation =
-                      pendingStationMap[entry.id] ?? entry.stationId ?? 'pos-f';
-                    return (
-                      <div
-                        className="pending-item"
-                        key={entry.id}
-                        style={{ marginBottom: 0, padding: 14 }}
-                      >
-                        <div className="pending-top">
-                          <div>
-                            <strong>{entry.name}</strong>{' '}
-                            <span className="mono muted" style={{ fontSize: 12 }}>
-                              ({entry.email})
-                            </span>
-                          </div>
-                          <span className="badge badge-warning">Pending Grant</span>
-                        </div>
-                        <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
-                          <Smartphone
-                            size={13}
-                            style={{ verticalAlign: 'middle', marginRight: 5 }}
-                            aria-hidden="true"
-                          />
-                          <span className="mono">{entry.deviceId}</span> · {entry.deviceName} ·{' '}
-                          Diminta {entry.requestedAt ?? '-'}
-                        </div>
-                        <div className="flex-gap">
-                          <select
-                            className="select select-compact"
-                            aria-label={`Pilih pos untuk ${entry.name}`}
-                            value={selectedStation}
-                            onChange={(ev) =>
-                              setPendingStationMap((prev) => ({
-                                ...prev,
-                                [entry.id]: ev.target.value,
-                              }))
-                            }
-                          >
-                            {state.stations.map((station) => (
-                              <option key={station.id} value={station.id}>
-                                {station.name}
-                              </option>
-                            ))}
-                          </select>
-                          <button
-                            type="button"
-                            className="btn btn-primary btn-sm"
-                            onClick={() => onGrantOfficerAccess(entry.id, selectedStation)}
-                          >
-                            <ShieldCheck className="icon" aria-hidden="true" />
-                            <span>Grant Akses Pos</span>
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-ghost-danger btn-sm"
-                            onClick={() =>
-                              onRevokeOfficerAccess(entry.id, 'Pengajuan ditolak oleh Admin Web')
-                            }
-                          >
-                            <ShieldOff className="icon" aria-hidden="true" />
-                            <span>Tolak</span>
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+        <div className="access-panel">
+          <div className="access-summary-row">
+            <div className="access-summary-card">
+              <div className="access-summary-label">Menunggu Persetujuan</div>
+              <div className="access-summary-value tabular">{pendingOfficers.length}</div>
             </div>
-
-            <div className="card">
-              <div className="card-header">
-                <div>
-                  <h3 className="card-title">Perangkat Pos Penjaga Aktif</h3>
-                  <p className="card-desc">
-                    Hanya perangkat dengan status aktif di bawah ini yang dapat menampilkan QR Pos
-                  </p>
-                </div>
-                <span className="badge badge-positive tabular">{activeOfficers.length} aktif</span>
-              </div>
-
-              {activeOfficers.length === 0 ? (
-                <p className="muted" style={{ margin: 0 }}>
-                  Belum ada perangkat petugas yang diberi akses aktif
-                </p>
-              ) : (
-                <div className="list-stack">
-                  {activeOfficers.map((entry) => {
-                    const station = entry.stationId ? getStation(state, entry.stationId) : null;
-                    return (
-                      <div
-                        className="list-row"
-                        key={entry.id}
-                        style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'flex-start',
-                            gap: 10,
-                            flexWrap: 'wrap',
-                          }}
-                        >
-                          <div>
-                            <div className="list-row-title">{entry.name}</div>
-                            <div className="list-row-sub mono">{entry.email}</div>
-                            <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
-                              <span className="mono">{entry.deviceId}</span> · {entry.deviceName} ·
-                              Grant oleh {entry.grantedBy ?? 'Admin'} ({entry.grantedAt ?? '-'})
-                            </div>
-                          </div>
-                          <span className="badge badge-positive">
-                            <span className="dot" />
-                            {station ? `${station.code} Aktif` : 'Aktif'}
-                          </span>
-                        </div>
-                        <div className="flex-gap">
-                          <select
-                            className="select select-compact"
-                            aria-label={`Ubah pos ${entry.name}`}
-                            value={entry.stationId ?? 'pos-f'}
-                            onChange={(ev) => onUpdateOfficerStation(entry.id, ev.target.value)}
-                          >
-                            {state.stations.map((s) => (
-                              <option key={s.id} value={s.id}>
-                                {s.name}
-                              </option>
-                            ))}
-                          </select>
-                          <button
-                            type="button"
-                            className="btn btn-ghost-danger btn-sm"
-                            onClick={() =>
-                              onRevokeOfficerAccess(entry.id, 'Akses perangkat dicabut Admin Web')
-                            }
-                          >
-                            <ShieldOff className="icon" aria-hidden="true" />
-                            <span>Cabut Akses</span>
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+            <div className="access-summary-card">
+              <div className="access-summary-label">Petugas Pos Aktif</div>
+              <div className="access-summary-value tabular">{activeOfficers.length}</div>
             </div>
+            <div className="access-summary-card">
+              <div className="access-summary-label">Akun Siap Diangkat</div>
+              <div className="access-summary-value tabular">{promotableUsers.length}</div>
+            </div>
+          </div>
 
-            {revokedOfficers.length > 0 ? (
+          <div className="admin-grid">
+            <div>
               <div className="card">
                 <div className="card-header">
                   <div>
-                    <h3 className="card-title">Akses Dicabut / Ditolak</h3>
-                    <p className="card-desc">Dapat diaktifkan kembali sewaktu-waktu oleh Admin</p>
+                    <h3 className="card-title">Pengajuan Pos Menunggu Persetujuan</h3>
+                    <p className="card-desc">
+                      Petugas belum dapat menampilkan QR pos sebelum disetujui Admin
+                    </p>
                   </div>
+                  <span
+                    className={`badge tabular ${
+                      pendingOfficers.length > 0 ? 'badge-warning' : 'badge-neutral'
+                    }`}
+                  >
+                    {pendingOfficers.length} menunggu
+                  </span>
                 </div>
-                <div className="list-stack">
-                  {revokedOfficers.map((entry) => (
-                    <div className="list-row" key={entry.id}>
-                      <div>
-                        <div className="list-row-title">{entry.name}</div>
-                        <div className="list-row-sub mono">
-                          {entry.email} · {entry.deviceId}
+
+                {pendingOfficers.length === 0 ? (
+                  <p className="muted" style={{ margin: 0 }}>
+                    Tidak ada pengajuan akses pos baru yang menunggu persetujuan
+                  </p>
+                ) : (
+                  <div className="list-stack">
+                    {pendingOfficers.map((entry) => {
+                      const selectedStation =
+                        pendingStationMap[entry.id] ?? entry.stationId ?? 'pos-f';
+                      return (
+                        <div
+                          className="pending-item"
+                          key={entry.id}
+                          style={{ marginBottom: 0, padding: 14 }}
+                        >
+                          <div className="pending-top">
+                            <div>
+                              <strong>{entry.name}</strong>{' '}
+                              <span className="mono muted" style={{ fontSize: 12 }}>
+                                ({entry.email})
+                              </span>
+                            </div>
+                            <span className="badge badge-warning">Pending Grant</span>
+                          </div>
+                          <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
+                            Diminta {entry.requestedAt ?? '-'}
+                          </div>
+                          <div className="access-action-row">
+                            <select
+                              className="select select-compact"
+                              aria-label={`Pilih pos untuk ${entry.name}`}
+                              value={selectedStation}
+                              onChange={(ev) =>
+                                setPendingStationMap((prev) => ({
+                                  ...prev,
+                                  [entry.id]: ev.target.value,
+                                }))
+                              }
+                            >
+                              {state.stations.map((station) => (
+                                <option key={station.id} value={station.id}>
+                                  {station.name}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() => onGrantOfficerAccess(entry.id, selectedStation)}
+                            >
+                              <ShieldCheck className="icon" aria-hidden="true" />
+                              <span>Grant Akses Pos</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-ghost-danger btn-sm"
+                              onClick={() =>
+                                onRevokeOfficerAccess(entry.id, 'Pengajuan ditolak oleh Admin Web')
+                              }
+                            >
+                              <ShieldOff className="icon" aria-hidden="true" />
+                              <span>Tolak</span>
+                            </button>
+                          </div>
                         </div>
-                        <div className="muted" style={{ fontSize: 11.5 }}>
-                          {entry.note ?? `Dicabut ${entry.revokedAt ?? '-'}`}
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="card">
+                <div className="card-header">
+                  <div>
+                    <h3 className="card-title">Petugas Pos Aktif</h3>
+                    <p className="card-desc">
+                      Akun petugas aktif di bawah ini dapat menampilkan QR Pos sesuai penugasan
+                    </p>
+                  </div>
+                  <span className="badge badge-positive tabular">{activeOfficers.length} aktif</span>
+                </div>
+
+                {activeOfficers.length === 0 ? (
+                  <p className="muted" style={{ margin: 0 }}>
+                    Belum ada petugas yang diberi akses pos aktif
+                  </p>
+                ) : (
+                  <div className="list-stack">
+                    {activeOfficers.map((entry) => {
+                      const station = entry.stationId ? getStation(state, entry.stationId) : null;
+                      return (
+                        <div
+                          className="list-row"
+                          key={entry.id}
+                          style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'flex-start',
+                              gap: 10,
+                              flexWrap: 'wrap',
+                            }}
+                          >
+                            <div>
+                              <div className="list-row-title">{entry.name}</div>
+                              <div className="list-row-sub mono">{entry.email}</div>
+                              <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
+                                Diberi akses oleh {entry.grantedBy ?? 'Admin'} ·{' '}
+                                {entry.grantedAt ?? '-'}
+                              </div>
+                            </div>
+                            <span className="badge badge-positive">
+                              <span className="dot" />
+                              {station ? `${station.code} Aktif` : 'Aktif'}
+                            </span>
+                          </div>
+                          <div className="access-action-row">
+                            <select
+                              className="select select-compact"
+                              aria-label={`Ubah pos ${entry.name}`}
+                              value={entry.stationId ?? 'pos-f'}
+                              onChange={(ev) => onUpdateOfficerStation(entry.id, ev.target.value)}
+                            >
+                              {state.stations.map((s) => (
+                                <option key={s.id} value={s.id}>
+                                  {s.name}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              className="btn btn-ghost-danger btn-sm"
+                              onClick={() =>
+                                onRevokeOfficerAccess(entry.id, 'Akses petugas dicabut Admin Web')
+                              }
+                            >
+                              <ShieldOff className="icon" aria-hidden="true" />
+                              <span>Cabut Akses</span>
+                            </button>
+                          </div>
                         </div>
-                      </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {revokedOfficers.length > 0 ? (
+                <div className="card">
+                  <div className="card-header">
+                    <div>
+                      <h3 className="card-title">Akses Dicabut / Ditolak</h3>
+                      <p className="card-desc">Dapat diaktifkan kembali sewaktu-waktu oleh Admin</p>
+                    </div>
+                  </div>
+                  <div className="list-stack">
+                    {revokedOfficers.map((entry) => (
+                      <div className="list-row" key={entry.id}>
+                        <div>
+                          <div className="list-row-title">{entry.name}</div>
+                          <div className="list-row-sub mono">{entry.email}</div>
+                          <div className="muted" style={{ fontSize: 11.5 }}>
+                            {entry.note ?? `Dicabut ${entry.revokedAt ?? '-'}`}
+                          </div>
+                        </div>
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
@@ -397,20 +403,6 @@ export function AdminDashboard({
                 </select>
               </div>
 
-              <div className="field-group">
-                <label className="field-label" htmlFor="grantOfficerDevice">
-                  Label Perangkat HP (Opsional)
-                </label>
-                <input
-                  id="grantOfficerDevice"
-                  className="input"
-                  type="text"
-                  placeholder="Contoh: Oppo A60 · Pos P2"
-                  value={grantDeviceName}
-                  onChange={(ev) => setGrantDeviceName(ev.target.value)}
-                />
-              </div>
-
               {grantError ? (
                 <div className="alert-banner alert-negative" style={{ marginBottom: 12 }}>
                   {grantError}
@@ -450,7 +442,7 @@ export function AdminDashboard({
                             {user.email} · NIM {user.nim}
                           </div>
                         </div>
-                        <div className="flex-gap">
+                        <div className="access-action-row">
                           <select
                             className="select select-compact"
                             aria-label={`Pilih pos promote ${user.name}`}
@@ -476,7 +468,7 @@ export function AdminDashboard({
                                 name: user.name,
                                 email: user.email,
                                 stationId: targetStation,
-                                deviceName: 'HP Penjaga Pos (Promoted Admin)',
+                                deviceName: 'Perangkat Petugas',
                               })
                             }
                           >
@@ -493,11 +485,12 @@ export function AdminDashboard({
 
             <div className="card-divider">
               <p className="muted" style={{ margin: 0, fontSize: 12 }}>
-                Semua HP mahasiswa dan petugas memakai <strong>1 aplikasi Android yang sama</strong>.
+                Semua mahasiswa dan petugas memakai <strong>1 aplikasi Android yang sama</strong>.
                 Begitu Admin memberikan akses di sini, akun petugas langsung membuka layar QR Pos
                 dinamis sesuai pos yang ditetapkan.
               </p>
             </div>
+          </div>
           </div>
         </div>
       ) : null}

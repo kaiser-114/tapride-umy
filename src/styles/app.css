@@ -2024,3 +2024,61 @@ tbody tr:last-child td {
 .btn-danger:hover {
   background: #b91c1c;
 }
+
+/* Akses Pos Panel Layout */
+.access-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.access-summary-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.access-summary-card {
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.access-summary-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.access-summary-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink-strong, #052e16);
+}
+
+.access-action-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.access-action-row .select {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.access-action-row .btn {
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  .access-summary-row {
+    grid-template-columns: 1fr;
+  }
+}
