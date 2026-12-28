@@ -51,6 +51,11 @@ export function StudentApp({
   const [selectedBikeId, setSelectedBikeId] = useState('');
   const [safetyChecked, setSafetyChecked] = useState(false);
   const [expandedHistoryIds, setExpandedHistoryIds] = useState<Record<string, boolean>>({});
+  const [bounceY, setBounceY] = useState(0);
+  const [bouncingBack, setBouncingBack] = useState(false);
+  const bodyScrollRef = useRef<HTMLDivElement | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
+  const wheelTimerRef = useRef<number | null>(null);
 
   // Login form state
   const [loginName, setLoginName] = useState('');
@@ -342,14 +347,9 @@ export function StudentApp({
             <div>
               <h3 className="card-title">Pinjam Sepeda</h3>
               <p className="card-desc">
-                {state.phase === 'iot'
-                  ? 'Pindai QR pos atau tempelkan KTM ke dok Smart-Lock untuk mendeteksi lokasi'
-                  : 'Buka kamera untuk memindai QR pos. Lokasi otomatis terdeteksi setelah scan'}
+                Buka kamera untuk memindai QR pos. Lokasi otomatis terdeteksi setelah scan
               </p>
             </div>
-            <span className="badge badge-accent mono">
-              {state.phase === 'iot' ? 'IoT + QR' : 'QR'}
-            </span>
           </div>
 
           <button
@@ -783,21 +783,81 @@ export function StudentApp({
           )}
         </div>
 
-        <div className="phone-body">
-          {student.status === 'Auto-Suspended' && (
-            <div className="alert-banner alert-negative">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, marginBottom: 4 }}>
-                <AlertTriangle size={14} aria-hidden="true" />
-                <span>Akun ditangguhkan</span>
+        <div
+          className="phone-body"
+          ref={bodyScrollRef}
+          onTouchStart={(e) => {
+            if (e.touches.length === 1) {
+              touchStartYRef.current = e.touches[0].clientY;
+              setBouncingBack(false);
+            }
+          }}
+          onTouchMove={(e) => {
+            const el = bodyScrollRef.current;
+            const startY = touchStartYRef.current;
+            if (!el || startY === null || e.touches.length !== 1) return;
+            const delta = e.touches[0].clientY - startY;
+            const atTop = el.scrollTop <= 0;
+            const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+            if ((atTop && delta > 0) || (atBottom && delta < 0)) {
+              const damped = Math.sign(delta) * Math.min(48, Math.abs(delta) * 0.35);
+              setBouncingBack(false);
+              setBounceY(damped);
+            } else if (bounceY !== 0) {
+              setBounceY(0);
+            }
+          }}
+          onTouchEnd={() => {
+            touchStartYRef.current = null;
+            if (bounceY !== 0) {
+              setBouncingBack(true);
+              setBounceY(0);
+            }
+          }}
+          onWheel={(e) => {
+            const el = bodyScrollRef.current;
+            if (!el) return;
+            const atTop = el.scrollTop <= 0;
+            const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+            if ((atTop && e.deltaY < 0) || (atBottom && e.deltaY > 0)) {
+              const pull = -e.deltaY;
+              const damped = Math.sign(pull) * Math.min(34, Math.abs(pull) * 0.35);
+              setBouncingBack(false);
+              setBounceY(damped);
+              if (wheelTimerRef.current !== null) {
+                window.clearTimeout(wheelTimerRef.current);
+              }
+              wheelTimerRef.current = window.setTimeout(() => {
+                setBouncingBack(true);
+                setBounceY(0);
+              }, 130);
+            }
+          }}
+        >
+          <div
+            className="phone-body-inner"
+            style={{
+              transform: `translateY(${bounceY}px)`,
+              transition: bouncingBack
+                ? 'transform 320ms cubic-bezier(0.22, 1.32, 0.36, 1)'
+                : 'none',
+            }}
+          >
+            {student.status === 'Auto-Suspended' && (
+              <div className="alert-banner alert-negative">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, marginBottom: 4 }}>
+                  <AlertTriangle size={14} aria-hidden="true" />
+                  <span>Akun ditangguhkan</span>
+                </div>
+                Verifikasi fisik pengembalian sebelumnya tidak sesuai. Log NIM{' '}
+                <span className="mono">{student.nim}</span> diteruskan ke Kemahasiswaan UMY.
               </div>
-              Verifikasi fisik pengembalian sebelumnya tidak sesuai. Log NIM{' '}
-              <span className="mono">{student.nim}</span> diteruskan ke Kemahasiswaan UMY.
-            </div>
-          )}
+            )}
 
-          {activeTab === 'stock' && renderStockTab()}
-          {activeTab === 'borrow' && renderBorrowTab()}
-          {activeTab === 'history' && renderHistoryTab()}
+            {activeTab === 'stock' && renderStockTab()}
+            {activeTab === 'borrow' && renderBorrowTab()}
+            {activeTab === 'history' && renderHistoryTab()}
+          </div>
         </div>
 
         <nav className="phone-bottom-nav" aria-label="Navigasi aplikasi mahasiswa">

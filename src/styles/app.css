@@ -897,11 +897,20 @@ textarea:focus-visible {
 
 .phone-body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 12px;
   display: flex;
   flex-direction: column;
+}
+
+.phone-body-inner {
+  display: flex;
+  flex-direction: column;
   gap: 10px;
+  will-change: transform;
 }
 
 .phone-bottom-nav {
@@ -1928,7 +1937,9 @@ tbody tr:last-child td {
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  min-height: 100dvh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
   background: var(--bg-canvas);
   display: flex;
   flex-direction: column;
@@ -1938,6 +1949,7 @@ tbody tr:last-child td {
   max-width: 100%;
   width: 100%;
   flex: 1;
+  min-height: 0;
   border: none;
   border-radius: 0;
   padding: 0;
@@ -1953,8 +1965,9 @@ tbody tr:last-child td {
 
 .mobile-native-wrap .phone-screen {
   flex: 1;
-  height: auto;
-  min-height: 100dvh;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
   border: none;
   border-radius: 0;
 }
