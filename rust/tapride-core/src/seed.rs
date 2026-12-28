@@ -108,9 +108,9 @@ fn create_initial_accounts() -> Vec<UserAccount> {
         },
         UserAccount {
             id: "adm-1".to_string(),
-            name: "Admin Sarpras UMY".to_string(),
+            name: "Admin TapRide".to_string(),
             nim: "ADM-001".to_string(),
-            email: "admin.sarpras@umy.ac.id".to_string(),
+            email: "adm-test@umy.ac.id".to_string(),
             role: AccountRole::Admin,
             student_status: StudentStatus::Aktif,
             officer_grant: empty_grant(),

@@ -60,7 +60,6 @@ interface UnifiedMobileAppProps {
   fullScreen?: boolean;
 }
 
-const ADMIN_EMAIL = 'admin.sarpras@umy.ac.id';
 const DEVICE_KEY = 'tapride_umy_device_id_v1';
 
 function getOrCreateDeviceId(): string {
@@ -142,11 +141,6 @@ export function UnifiedMobileApp({
     const email = emailInput.trim().toLowerCase();
     if (!isValidStaffUmyEmail(email)) {
       setLoginError('Gunakan email resmi @mail.umy.ac.id atau @umy.ac.id.');
-      return;
-    }
-
-    if (email === ADMIN_EMAIL) {
-      setLoginError('Akun Admin hanya dapat masuk melalui portal khusus Admin.');
       return;
     }
 

@@ -45,15 +45,22 @@ import {
 import { AdminDashboard } from './components/AdminDashboard';
 import { UnifiedMobileApp } from './components/UnifiedMobileApp';
 
+function getConfiguredAdminPath(): string | null {
+  const raw = (import.meta.env.VITE_ADMIN_PATH || '').trim();
+  if (!raw) return null;
+  const normalized = raw.startsWith('/') ? raw : `/${raw}`;
+  return normalized.replace(/\/+$/, '').toLowerCase();
+}
+
 function readInitialRoute(): {
   isAdminRoute: boolean;
   phase: ImplementationPhase | null;
 } {
   const sp = new URLSearchParams(window.location.search);
-  const v = sp.get('view');
   const p = sp.get('phase');
   const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
-  const isAdminRoute = path === '/portal-admin' || v === 'admin';
+  const adminPath = getConfiguredAdminPath();
+  const isAdminRoute = Boolean(adminPath && path === adminPath);
   const phase: ImplementationPhase | null = p === 'pilot' || p === 'iot' ? p : null;
   return { isAdminRoute, phase };
 }
@@ -83,6 +90,8 @@ export function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [adminAccount, setAdminAccount] = useState<{ name: string; email: string } | null>(null);
   const [adminEmailInput, setAdminEmailInput] = useState('');
+  const [adminPasswordInput, setAdminPasswordInput] = useState('');
+  const [adminSubmitting, setAdminSubmitting] = useState(false);
   const [adminLoginError, setAdminLoginError] = useState('');
 
   const isStandaloneMobile = view !== 'admin';
@@ -271,16 +280,39 @@ export function App() {
         ? 'Sinkron LAN Live'
         : 'Mode Lokal';
 
-  const handleAdminLoginSubmit = (ev: React.FormEvent) => {
+  const handleAdminLoginSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault();
-    const normalized = adminEmailInput.trim().toLowerCase();
-    if (normalized !== 'admin.sarpras@umy.ac.id') {
-      setAdminLoginError('Gunakan akun Admin resmi: admin.sarpras@umy.ac.id');
+    const email = adminEmailInput.trim().toLowerCase();
+    const password = adminPasswordInput;
+    if (!email || !password) {
+      setAdminLoginError('Email dan password Admin wajib diisi.');
       return;
     }
+    setAdminSubmitting(true);
     setAdminLoginError('');
-    setAdminAccount({ name: 'Admin Sarpras UMY', email: normalized });
-    showToast('Masuk ke Panel Admin Web sebagai Admin Sarpras UMY');
+    try {
+      const resp = await fetch('/api/admin-auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = (await resp.json()) as {
+        ok?: boolean;
+        error?: string;
+        admin?: { name: string; email: string };
+      };
+      if (!resp.ok || !data.ok || !data.admin) {
+        setAdminLoginError(data.error || 'Autentikasi Admin gagal.');
+        return;
+      }
+      setAdminAccount(data.admin);
+      setAdminPasswordInput('');
+      showToast(`Masuk ke Panel Admin sebagai ${data.admin.name}`);
+    } catch {
+      setAdminLoginError('Gagal menghubungi server autentikasi Admin.');
+    } finally {
+      setAdminSubmitting(false);
+    }
   };
 
   const adminNode = adminAccount ? (
@@ -352,9 +384,22 @@ export function App() {
             id="adminWebEmail"
             className="input mono"
             type="email"
-            placeholder="admin.sarpras@umy.ac.id"
+            placeholder="Email Admin"
             value={adminEmailInput}
             onChange={(ev) => setAdminEmailInput(ev.target.value)}
+          />
+        </div>
+        <div className="field-group">
+          <label className="field-label" htmlFor="adminWebPassword">
+            Password Admin
+          </label>
+          <input
+            id="adminWebPassword"
+            className="input"
+            type="password"
+            placeholder="Password Admin"
+            value={adminPasswordInput}
+            onChange={(ev) => setAdminPasswordInput(ev.target.value)}
           />
         </div>
         {adminLoginError ? (
@@ -362,8 +407,8 @@ export function App() {
             {adminLoginError}
           </div>
         ) : null}
-        <button type="submit" className="btn btn-primary btn-block">
-          Masuk dengan Akun Admin
+        <button type="submit" className="btn btn-primary btn-block" disabled={adminSubmitting}>
+          {adminSubmitting ? 'Memverifikasi...' : 'Masuk dengan Akun Admin'}
         </button>
       </form>
       <p className="muted" style={{ margin: '12px 0 0', fontSize: 12 }}>

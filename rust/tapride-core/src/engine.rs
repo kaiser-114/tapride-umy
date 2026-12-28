@@ -1351,7 +1351,7 @@ mod tests {
             ActionRequest::LoginEmail {
                 name: "Admin".to_string(),
                 nim: "".to_string(),
-                email: "admin.sarpras@umy.ac.id".to_string(),
+                email: "adm-test@umy.ac.id".to_string(),
                 device_id: "D1".to_string(),
                 device_name: "Web".to_string(),
             },

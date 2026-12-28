@@ -52,7 +52,7 @@ import id.ac.umy.tapride.ui.theme.UmyInkMuted
 import id.ac.umy.tapride.ui.theme.UmyInkPrimary
 import id.ac.umy.tapride.ui.theme.UmyMintSoft
 
-const val DEFAULT_ADMIN_WEB_URL = "https://tapride-umy.vercel.app/portal-admin"
+const val DEFAULT_ADMIN_WEB_URL = "https://tapride-umy.vercel.app"
 
 @Composable
 fun AdminRedirectScreen(
@@ -66,8 +66,7 @@ fun AdminRedirectScreen(
         if (adminWebBaseUrl.isBlank()) {
             DEFAULT_ADMIN_WEB_URL
         } else {
-            val base = adminWebBaseUrl.trimEnd('/')
-            if (base.endsWith("/portal-admin") || base.contains("view=admin")) base else "$base/portal-admin"
+            adminWebBaseUrl.trimEnd('/')
         }
     }
     var customUrl by remember { mutableStateOf(initialUrl) }
