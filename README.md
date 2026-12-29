@@ -26,7 +26,7 @@ Dirancang dengan **1 aplikasi terpadu** untuk **Mahasiswa** dan **Petugas Pos**:
 ## Install Sebagai Aplikasi (Android APK / PWA)
 
 ### Opsi 1 — APK Android (PWA Build / TWA)
-1. Unduh APK terbaru dari halaman [GitHub Releases (`Latest`)](https://github.com/kaiser-114/tapride-umy/releases/latest) (`TapRide-UMY-v2.0.0-pwa.apk`).
+1. Unduh APK terbaru dari halaman [GitHub Releases (`Latest`)](https://github.com/kaiser-114/tapride-umy/releases/latest) (`TapRide-UMY-v2.0.1-pwa.apk`).
 2. Jika sebelumnya Anda memasang APK lama (`v1.0.x`), **uninstall APK lama terlebih dahulu**.
 3. Pasang APK yang sudah diunduh — aplikasi terbuka full-screen (`standalone`) tanpa address bar browser dan langsung tersinkronisasi dengan `https://tapride-umy.vercel.app/` serta Supabase.
 

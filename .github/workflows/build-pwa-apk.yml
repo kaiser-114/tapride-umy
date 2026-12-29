@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag to publish (e.g. v2.0.0)'
+        description: 'Release tag to publish (e.g. v2.0.1)'
         required: false
-        default: 'v2.0.0'
+        default: 'v2.0.1'
         type: string
       publish_release:
         description: 'Publish signed APK to GitHub Releases as Latest'
@@ -48,7 +48,7 @@ jobs:
 
       - name: Generate Android TWA project from twa-manifest.json
         env:
-          APP_VERSION_NAME: ${{ inputs.release_tag || 'v2.0.0' }}
+          APP_VERSION_NAME: ${{ inputs.release_tag || 'v2.0.1' }}
         run: node twa/generate-twa.mjs
 
       - name: Configure Android SDK and build release APK
@@ -70,7 +70,7 @@ jobs:
           TWA_KEYSTORE_PASSWORD: ${{ secrets.TWA_KEYSTORE_PASSWORD }}
           TWA_KEY_ALIAS: ${{ secrets.TWA_KEY_ALIAS }}
           TWA_KEY_PASSWORD: ${{ secrets.TWA_KEY_PASSWORD }}
-          RELEASE_TAG: ${{ inputs.release_tag || 'v2.0.0' }}
+          RELEASE_TAG: ${{ inputs.release_tag || 'v2.0.1' }}
         run: |
           set -euo pipefail
           if [ -z "$TWA_KEYSTORE_BASE64" ] || [ -z "$TWA_KEYSTORE_PASSWORD" ] || [ -z "$TWA_KEY_ALIAS" ] || [ -z "$TWA_KEY_PASSWORD" ]; then

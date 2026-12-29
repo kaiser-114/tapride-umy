@@ -185,10 +185,10 @@ export function UnifiedMobileApp({
       setSession({ kind: 'none' });
       return;
     }
-    if (state.activeStudentId !== session.studentId) {
+    if (state.activeStudentId !== session.studentId || state.loggedOut) {
       onSwitchStudent(session.studentId);
     }
-  }, [session, state.students, state.activeStudentId, onSwitchStudent]);
+  }, [session, state.students, state.activeStudentId, state.loggedOut, onSwitchStudent]);
 
   // Keep selected officer station aligned with granted station
   useEffect(() => {
