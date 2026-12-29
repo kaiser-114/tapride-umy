@@ -16,6 +16,14 @@
       ]
     },
     {
+      "source": "/.well-known/assetlinks.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=300" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
       "source": "/api/(.*)",
       "headers": [
         { "key": "Access-Control-Allow-Origin", "value": "*" },
@@ -27,6 +35,6 @@
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/((?!api/|assets/|icons/|manifest\\.webmanifest|sw\\.js|legacy-prototype\\.html).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|icons/|\\.well-known/|manifest\\.webmanifest|sw\\.js|legacy-prototype\\.html).*)", "destination": "/index.html" }
   ]
 }

@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "id.ac.umy.tapride.twa",
+      "sha256_cert_fingerprints": [
+        "F9:AA:70:B2:E5:A4:33:98:AE:4A:DE:84:7E:25:6D:60:A7:73:95:4E:61:8C:3E:C6:2D:B2:99:99:6E:5B:26:23"
+      ]
+    }
+  }
+]

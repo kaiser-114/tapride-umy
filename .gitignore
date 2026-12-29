@@ -1,6 +1,8 @@
 # Dependencies & builds
 node_modules/
 dist/
+twa/node_modules/
+twa-build/
 
 # Environment, secrets & signing keys (NEVER push to GitHub)
 .env
@@ -9,6 +11,9 @@ dist/
 .vercel/
 *.jks
 *.keystore
+*.p12
+*.apk
+*.aab
 keystore.properties
 google-services.json
 *.pem

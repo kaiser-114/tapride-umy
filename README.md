@@ -17,13 +17,20 @@ Dirancang dengan **1 aplikasi terpadu** untuk **Mahasiswa** dan **Petugas Pos**:
 | **Core Engine & State** | `src/core/engine.ts`, `src/core/qr.ts`, `src/core/seed.ts` | Logika bisnis (login, anti-replay QR, validasi rem, verifikasi fisik, tiket mekanik, kontrol grant petugas admin-only) |
 | **UI Web & PWA (React + TypeScript)** | `src/components/`, `src/styles/` | Tampilan Mahasiswa (`Cek Sepeda`, `Scan QR`, `Riwayat`), Konsol Petugas Pos, dan Panel Admin Web (`Akses Pos`, KPI, log, tiket mekanik, IoT) |
 | **Serverless API (Vercel)** | `api/state.js`, `api/admin-auth.js`, `vercel.json` | Sinkronisasi state cloud (`/api/state`) dan autentikasi Admin (`/api/admin-auth` via Vercel Environment Variables) |
-| **PWA Manifest & Service Worker** | `public/manifest.webmanifest`, `public/sw.js`, `public/icons/` | Installable Web App mode `standalone` di Chrome Android / Safari iOS / Desktop |
+| **PWA Manifest & Service Worker** | `public/manifest.webmanifest`, `public/sw.js`, `public/.well-known/assetlinks.json`, `public/icons/` | Installable Web App mode `standalone` dan verifikasi Digital Asset Links untuk TWA |
+| **Android PWA Build (TWA)** | `twa/twa-manifest.json`, `twa/generate-twa.mjs`, `.github/workflows/build-pwa-apk.yml` | Pembungkusan Google Bubblewrap (TWA) otomatis menjadi APK Android bertanda tangan yang dipublikasikan ke GitHub Releases |
 | **Logo Aplikasi** | `assets/icon.svg`, `public/assets/icon.svg`, `public/icons/` | Lambang sepeda putih geometris, sudut bidik QR & gelombang tap emas UMY (`#F7B800`) di atas perisai hijau tua UMY (`#014028` → `#0F5C3A`) |
 
 ---
 
-## Install Sebagai Aplikasi (PWA)
+## Install Sebagai Aplikasi (Android APK / PWA)
 
+### Opsi 1 — APK Android (PWA Build / TWA)
+1. Unduh APK terbaru dari halaman [GitHub Releases (`Latest`)](https://github.com/kaiser-114/tapride-umy/releases/latest) (`TapRide-UMY-v2.0.0-pwa.apk`).
+2. Jika sebelumnya Anda memasang APK lama (`v1.0.x`), **uninstall APK lama terlebih dahulu**.
+3. Pasang APK yang sudah diunduh — aplikasi terbuka full-screen (`standalone`) tanpa address bar browser dan langsung tersinkronisasi dengan `https://tapride-umy.vercel.app/` serta Supabase.
+
+### Opsi 2 — Install Langsung via Browser (PWA)
 1. Buka URL produksi (**`https://tapride-umy.vercel.app/`**) di Chrome Android / Safari iOS / Desktop.
 2. Di Chrome Android: ketuk menu `⋮` → **Tambahkan ke layar utama / Install app**.
 3. Di Safari iOS: ketuk ikon **Share** → **Add to Home Screen**.

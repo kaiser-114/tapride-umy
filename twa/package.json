@@ -1,0 +1,8 @@
+{
+  "name": "tapride-twa-builder",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@bubblewrap/core": "^1.28.1"
+  }
+}

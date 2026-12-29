@@ -1,0 +1,48 @@
+{
+  "packageId": "id.ac.umy.tapride.twa",
+  "host": "tapride-umy.vercel.app",
+  "name": "TapRide UMY",
+  "launcherName": "TapRide",
+  "display": "standalone",
+  "themeColor": "#014028",
+  "themeColorDark": "#014028",
+  "navigationColor": "#F4F6F5",
+  "navigationColorDark": "#014028",
+  "navigationDividerColor": "#E5EAE7",
+  "navigationDividerColorDark": "#014028",
+  "backgroundColor": "#F4F6F5",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://tapride-umy.vercel.app/icons/icon-512.png",
+  "maskableIconUrl": "https://tapride-umy.vercel.app/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "tapride"
+  },
+  "appVersionName": "2.0.0",
+  "appVersionCode": 20000,
+  "appVersion": "2.0.0",
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://tapride-umy.vercel.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://tapride-umy.vercel.app/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [
+    {
+      "name": "release",
+      "value": "F9:AA:70:B2:E5:A4:33:98:AE:4A:DE:84:7E:25:6D:60:A7:73:95:4E:61:8C:3E:C6:2D:B2:99:99:6E:5B:26:23"
+    }
+  ],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}
