@@ -20,9 +20,9 @@
     "path": "./android.keystore",
     "alias": "tapride"
   },
-  "appVersionName": "2.0.1",
-  "appVersionCode": 20001,
-  "appVersion": "2.0.1",
+  "appVersionName": "2.0.2",
+  "appVersionCode": 20002,
+  "appVersion": "2.0.2",
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://tapride-umy.vercel.app/manifest.webmanifest",
@@ -44,5 +44,6 @@
     }
   ],
   "additionalTrustedOrigins": [],
-  "retainedBundles": []
+  "retainedBundles": [],
+  "launchHandlerClientMode": "navigate-existing"
 }

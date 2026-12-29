@@ -58,6 +58,8 @@ interface UnifiedMobileAppProps {
   onGrantOfficerByEmail?: (input: DirectOfficerGrantInput) => ActionResult;
   onOpenWebAdmin: () => void;
   onNotify: (msg: string) => void;
+  pendingQrToken?: string | null;
+  onSessionChange?: () => void;
   fullScreen?: boolean;
 }
 
@@ -140,6 +142,8 @@ export function UnifiedMobileApp({
   onRequestOfficerAccess,
   onOpenWebAdmin: _onOpenWebAdmin,
   onNotify,
+  pendingQrToken = null,
+  onSessionChange,
   fullScreen = false,
 }: UnifiedMobileAppProps) {
   const [session, setSession] = useState<MobileSession>(() => loadStoredSession());
@@ -212,8 +216,11 @@ export function UnifiedMobileApp({
 
     const officerMatch = findOfficerAccessByEmail(state, email);
     if (officerMatch || email.endsWith('@umy.ac.id')) {
+      const nextSession: MobileSession = { kind: 'officer', email };
+      saveStoredSession(nextSession);
       setLoginError('');
-      setSession({ kind: 'officer', email });
+      setSession(nextSession);
+      onSessionChange?.();
       if (officerMatch?.status === 'active') {
         onNotify(`Masuk sebagai Petugas Pos: ${officerMatch.name}`);
       } else {
@@ -231,8 +238,11 @@ export function UnifiedMobileApp({
       setLoginError(res.message);
       return;
     }
+    const nextSession: MobileSession = { kind: 'student', studentId: res.state.activeStudentId };
+    saveStoredSession(nextSession);
     setLoginError('');
-    setSession({ kind: 'student', studentId: res.state.activeStudentId });
+    setSession(nextSession);
+    onSessionChange?.();
   };
 
   const handleQuickLogout = () => {
@@ -323,6 +333,14 @@ export function UnifiedMobileApp({
               </>
             )}
           </p>
+
+          {pendingQrToken ? (
+            <div className="login-umy-hint" style={{ marginBottom: 12, textAlign: 'center' }}>
+              {isEn
+                ? `Station QR detected (${pendingQrToken}). Log in with a student account to continue.`
+                : `QR Pos terdeteksi (${pendingQrToken}). Login akun mahasiswa untuk melanjutkan.`}
+            </div>
+          ) : null}
 
           <form onSubmit={handleUnifiedLogin} noValidate className="login-umy-form">
             <div
