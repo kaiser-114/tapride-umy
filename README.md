@@ -47,4 +47,4 @@ npm run demo:lan     # Server sinkron LAN port 4175
 ## Lisensi & Kontributor
 Proyek ini dirilis di bawah lisensi **MIT** — lihat [`LICENSE`](LICENSE).
 
-Kontributor: `kaiser-114` & `26nafis`.
+Kontributor: `kaiser-114`.
